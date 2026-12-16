@@ -1,5 +1,8 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400..800&family=JetBrains+Mono:wght@400..800&display=swap">
 <title>Trace: a 3BLD memo tool</title>
 <meta name="claude:search" content="A blindfold cubing helper for the 3x3. Pick your edge and corner methods, tap the sticker colours on a cube net, and get the Speffz memo letters, grouped in pairs, with parity warnings. Similar to a BLD memo or letter pair generator.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -9,7 +12,7 @@
 :root[data-theme="dark"]{--bg:#141417;--fg:#eeeeec;--mut:#a09f99;--card:#1f1f24;--bd:#34343b;--ac:#7aa2ff;--empty:#2c2c33;--warn:#fbbf24;--err:#f87171;--sh:0 1px 2px rgba(0,0,0,.4)}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;padding:20px 16px 40px;max-width:560px;margin-inline:auto}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 "Inter",system-ui,-apple-system,"Segoe UI",sans-serif;padding:20px 16px 40px;max-width:560px;margin-inline:auto}
 h1{font-size:24px;font-weight:750;letter-spacing:-.02em;margin:0 0 4px}
 h2{font-size:18px;font-weight:700;margin:20px 0 10px;letter-spacing:-.01em}
 .mut{color:var(--mut);font-size:14px}
@@ -30,15 +33,15 @@ button.sec{width:auto;padding:10px 16px;margin:12px 8px 0 0;font-weight:600}
 .pal button.on{outline:3px solid var(--ac);outline-offset:2px;transform:scale(1.06)}
 .wrap{overflow-x:auto;padding:6px 0}
 .net{display:grid;grid-template-columns:repeat(12,var(--s));grid-template-rows:repeat(9,var(--s));gap:3px;--s:min(6.7vw,30px);justify-content:center;margin:6px 0}
-.c{border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:#111;cursor:pointer;box-shadow:inset 0 0 0 1px rgba(0,0,0,.18);transition:transform .08s}
+.c{border-radius:6px;display:flex;align-items:center;justify-content:center;font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;font-weight:800;color:#111;cursor:pointer;box-shadow:inset 0 0 0 1px rgba(0,0,0,.18);transition:transform .08s}
 .c:active{transform:scale(.88)}
 .c[data-i="4"]{box-shadow:inset 0 0 0 2px rgba(0,0,0,.45);cursor:default}
 .pairs{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-.pair{font:700 24px/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:2px;background:var(--empty);border-radius:10px;padding:10px 12px}
+.pair{font:700 24px/1 "JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:2px;background:var(--empty);border-radius:10px;padding:10px 12px}
 .warn{color:var(--warn);margin-top:10px;font-size:14px}.err{color:var(--err);margin-top:6px}
 details{margin-top:12px}summary{cursor:pointer}
 </style></head><body>
-<h1>Trace</h1>
+<h1>Trace: A 3BLD memo tool</h1>
 <div class="mut">Speffz lettering · white on top, green in front</div><div class="steps" id="steps"></div>
 <div id="app"></div>
 <script>
