@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>BLD Letter Scheme</title>
+<meta name="claude:search" content="A blindfold cubing helper for the 3x3. Pick your edge and corner methods, tap the sticker colours on a cube net, and get the Speffz memo letters, grouped in pairs, with parity warnings. Similar to a BLD memo or letter pair generator.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f5f4ef;--fg:#1d1c1a;--mut:#6f6d67;--card:#fff;--bd:#e3e1da;--ac:#2f5bea;--empty:#ebe9e2;--warn:#b45309;--err:#b91c1c;--sh:0 1px 2px rgba(0,0,0,.06),0 6px 18px rgba(0,0,0,.05);color-scheme:light dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141417;--fg:#eeeeec;--mut:#a09f99;--card:#1f1f24;--bd:#34343b;--ac:#7aa2ff;--empty:#2c2c33;--warn:#fbbf24;--err:#f87171;--sh:0 1px 2px rgba(0,0,0,.4)}}
+:root[data-theme="dark"]{--bg:#141417;--fg:#eeeeec;--mut:#a09f99;--card:#1f1f24;--bd:#34343b;--ac:#7aa2ff;--empty:#2c2c33;--warn:#fbbf24;--err:#f87171;--sh:0 1px 2px rgba(0,0,0,.4)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;padding:20px 16px 40px;max-width:560px;margin-inline:auto}
+h1{font-size:24px;font-weight:750;letter-spacing:-.02em;margin:0 0 4px}
+h2{font-size:18px;font-weight:700;margin:20px 0 10px;letter-spacing:-.01em}
+.mut{color:var(--mut);font-size:14px}
+.steps{display:flex;gap:6px;margin:14px 0 0}
+.steps i{flex:1;height:5px;border-radius:5px;background:var(--bd)}
+.steps i.on{background:var(--ac)}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:14px;margin:12px 0;box-shadow:var(--sh)}
+select,button{font:inherit;color:var(--fg);background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px;width:100%;margin-top:8px}
+select:focus-visible,button:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+label{display:block;margin-top:10px;font-size:13px;font-weight:600;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
+button{cursor:pointer;transition:transform .08s}
+button:active{transform:scale(.97)}
+button.go{background:var(--ac);color:#fff;border:0;font-weight:700;margin-top:16px;padding:15px;font-size:17px;box-shadow:var(--sh)}
+button:disabled{opacity:.4;cursor:default}
+button.sec{width:auto;padding:10px 16px;margin:12px 8px 0 0;font-weight:600}
+.pal{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.pal button{height:54px;padding:0;margin:0;color:#111;font-weight:700;font-size:13px;border:0;border-radius:14px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.2)}
+.pal button.on{outline:3px solid var(--ac);outline-offset:2px;transform:scale(1.06)}
+.wrap{overflow-x:auto;padding:6px 0}
+.net{display:grid;grid-template-columns:repeat(12,var(--s));grid-template-rows:repeat(9,var(--s));gap:3px;--s:min(6.7vw,30px);justify-content:center;margin:6px 0}
+.c{border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:#111;cursor:pointer;box-shadow:inset 0 0 0 1px rgba(0,0,0,.18);transition:transform .08s}
+.c:active{transform:scale(.88)}
+.c[data-i="4"]{box-shadow:inset 0 0 0 2px rgba(0,0,0,.45);cursor:default}
+.pairs{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.pair{font:700 24px/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:2px;background:var(--empty);border-radius:10px;padding:10px 12px}
+.warn{color:var(--warn);margin-top:10px;font-size:14px}.err{color:var(--err);margin-top:6px}
+details{margin-top:12px}summary{cursor:pointer}
+</style></head><body>
+<h1>BLD Letter Scheme</h1>
+<div class="mut">Speffz lettering · white on top, green in front</div><div class="steps" id="steps"></div>
+<div id="app"></div>
+<script>
+const FACES="ULFRBD",L="ABCDEFGHIJKLMNOPQRSTUVWX";
+const CEN={U:'W',L:'O',F:'G',R:'R',B:'B',D:'Y'};
+const COL={W:'#f4f4f4',O:'#ff8c1a',G:'#16a34a',R:'#dc2626',B:'#2563eb',Y:'#facc15'};
+const C2F={W:'U',O:'L',G:'F',R:'R',B:'B',Y:'D'};
+const EN="UB UR UF UL LU LF LD LB FU FR FD FL RU RB RD RF BU BL BD BR DF DR DB DL".split(" ");
+const CN="UBL UBR UFR UFL LUB LUF LDF LDB FUL FUR FDR FDL RUF RUB RDB RDF BUR BUL BDL BDR DFL DFR DBR DBL".split(" ");
+const EI={U:{B:1,R:5,F:7,L:3},L:{U:1,F:5,D:7,B:3},F:{U:1,R:5,D:7,L:3},R:{U:1,B:5,D:7,F:3},B:{U:1,L:5,D:7,R:3},D:{F:1,R:5,B:7,L:3}};
+const CI={U:{BL:0,BR:2,FR:8,FL:6},L:{BU:0,FU:2,DF:8,BD:6},F:{LU:0,RU:2,DR:8,DL:6},R:{FU:0,BU:2,BD:8,DF:6},B:{RU:0,LU:2,DL:8,DR:6},D:{FL:0,FR:2,BR:8,BL:6}};
+const O={U:[0,3],L:[3,0],F:[3,3],R:[3,6],B:[3,9],D:[6,3]};
+const MET={e:{"Old Pochmann":'B',"M2":'C',"3-style / commutators":'C'},c:{"Old Pochmann":'A',"3-style / commutators":'C',"Orozco":'C'}};
+const key=n=>n.split('').sort().join('');
+const fl=n=>n.length==2?EI[n[0]][n[1]]:CI[n[0]][key(n.slice(1))];
+let step=1,sel='W',M={e:'',c:''},B={e:0,c:0},st={};
+function reset(){FACES.split('').forEach(f=>{st[f]=Array(9).fill(null);st[f][4]=CEN[f]})}reset();
+const app=document.getElementById('app');
+
+function analyse(k){
+  const N=k=='e'?EN:CN,val=i=>C2F[st[N[i][0]][fl(N[i])]],tgt=[],ids=new Set();
+  for(let i=0;i<24;i++){
+    const idset=N.map((m,j)=>key(m)==key(N[i])?val(j):'').join('').split('').sort().join('');
+    const t=N.findIndex(m=>m[0]==val(i)&&key(m)==idset);
+    if(t<0)return{err:'Impossible '+(k=='e'?'edge':'corner')+' pieces. Recheck the colours.'};
+    tgt.push(t);ids.add(idset);
+  }
+  if(ids.size!=(k=='e'?12:8))return{err:'Duplicate '+(k=='e'?'edge':'corner')+' pieces. Recheck the colours.'};
+  const pc=i=>key(N[i]),b=B[k],out=[],seen=new Set([pc(b)]);
+  let cur=b;
+  while(true){const t=tgt[cur];if(pc(t)==pc(b))break;out.push(t);seen.add(pc(t));cur=t}
+  for(let i=0;i<24;i++){
+    if(seen.has(pc(i))||tgt[i]==i)continue;
+    out.push(i);seen.add(pc(i));cur=i;
+    do{const t=tgt[cur];out.push(t);seen.add(pc(t));cur=t}while(pc(cur)!=pc(i));
+  }
+  return{memo:out.map(i=>L[i]).join(''),tgt};
+}
+
+function s1(){
+  const blk=(k,t,N)=>`<div class="card"><b>${t}</b><select id="m${k}"><option value="">Choose method…</option>${Object.keys(MET[k]).map(m=>`<option${M[k]==m?' selected':''}>${m}</option>`).join('')}</select>${M[k]?`<label>Buffer<select id="b${k}">${N.map((n,i)=>(k=='e'?'UDFB'.includes(n[0])&&(!'FB'.includes(n[0])||'LR'.includes(n[1])):'UD'.includes(n[0]))?`<option value="${i}"${B[k]==i?' selected':''}>${n} (${L[i]})</option>`:'').join('')}</select></label>`:''}</div>`;
+  app.innerHTML=`<h2>1. Choose your methods</h2>${blk('e','Edges',EN)}${blk('c','Corners',CN)}<button class="go" id="next"${M.e&&M.c?'':' disabled'}>Continue</button>`;
+  for(const k of['e','c']){
+    document.getElementById('m'+k).onchange=e=>{M[k]=e.target.value;if(M[k])B[k]=L.indexOf(MET[k][M[k]]);s1()};
+    const b=document.getElementById('b'+k);if(b)b.onchange=e=>B[k]=+e.target.value;
+  }
+  document.getElementById('next').onclick=()=>{step=2;s2()};
+}
+
+function counts(){const c={W:0,O:0,G:0,R:0,B:0,Y:0};FACES.split('').forEach(f=>st[f].forEach(x=>x&&c[x]++));return c}
+function paint(){
+  const c=counts();
+  document.getElementById('pal').innerHTML=Object.keys(COL).map(k=>`<button data-k="${k}" class="${sel==k?'on':''}" style="background:${COL[k]}">${c[k]}/9</button>`).join('');
+  let h='';
+  for(const f of FACES)for(let i=0;i<9;i++){const[r,cc]=O[f],x=st[f][i];h+=`<div class="c" data-f="${f}" data-i="${i}" style="grid-row:${r+(i/3|0)+1};grid-column:${cc+i%3+1};background:${x?COL[x]:'var(--empty)'}">${i==4?f:''}</div>`}
+  document.getElementById('net').innerHTML=h;
+  document.getElementById('get').disabled=FACES.split('').some(f=>st[f].includes(null));
+}
+function s2(){
+  app.innerHTML=`<h2>2. Tap the colours</h2><div class="mut">Pick a colour, then tap stickers. Net: U on top, then L F R B, D below. Centres are fixed.</div><div class="card"><div class="pal" id="pal"></div></div><div class="wrap"><div class="net" id="net"></div></div><button class="sec" id="clr">Clear</button><button class="sec" id="back">Methods</button><button class="go" id="get" disabled>Get letters</button>`;
+  paint();
+  document.getElementById('pal').onclick=e=>{const k=e.target.dataset.k;if(k){sel=k;paint()}};
+  document.getElementById('net').onclick=e=>{const d=e.target.dataset;if(d.f&&d.i!=4){st[d.f][d.i]=sel;paint()}};
+  document.getElementById('clr').onclick=()=>{reset();paint()};
+  document.getElementById('back').onclick=()=>{step=1;s1()};
+  document.getElementById('get').onclick=()=>{step=3;s3()};
+}
+
+function s3(){
+  const c=counts(),bad=Object.keys(c).filter(k=>c[k]!=9);
+  let h='<h2>3. Your letters</h2>';
+  if(bad.length)h+=`<div class="card err">Each colour must appear 9 times. Recheck: ${bad.join(', ')}.</div>`;
+  else{
+    const r={e:analyse('e'),c:analyse('c')},n={};
+    for(const k of['e','c']){
+      const N=k=='e'?EN:CN;
+      h+=`<div class="card"><b>${k=='e'?'Edges':'Corners'}</b> <span class="mut">${M[k]} · buffer ${N[B[k]]}</span>`;
+      if(r[k].err)h+=`<div class="err">${r[k].err}</div>`;
+      else{n[k]=r[k].memo.length;const m=r[k].memo;h+=`<div class="pairs">${m?m.match(/.{1,2}/g).map(p=>`<span class="pair">${p}</span>`).join(''):'<span class="mut">Solved, no letters needed</span>'}</div>${n[k]%2?'<div class="warn">Odd count: parity, do your parity algorithm after this.</div>':''}<details><summary class="mut">Show where each sticker belongs</summary><div class="mut">${r[k].tgt.map((t,i)=>N[i]+' ('+L[i]+') → '+N[t]+' ('+L[t]+')').join('<br>')}</div></details>`}
+      h+='</div>';
+    }
+    if(n.e!=null&&n.c!=null&&n.e%2!=n.c%2)h+='<div class="card err">Edge and corner parity disagree, so some sticker is probably wrong. Recheck the net.</div>';
+  }
+  app.innerHTML=h+'<button class="sec" id="edit">Edit colours</button><button class="sec" id="meth">Change methods</button>';
+  document.getElementById('edit').onclick=()=>{step=2;s2()};
+  document.getElementById('meth').onclick=()=>{step=1;s1()};
+}
+function dots(n){document.getElementById('steps').innerHTML=[1,2,3].map(i=>`<i class="${i<=n?'on':''}"></i>`).join('')}
+['s1','s2','s3'].forEach((n,i)=>{const f=window[n];window[n]=()=>{f();dots(i+1);scrollTo(0,0)}});
+s1();
+</script></body></html>
