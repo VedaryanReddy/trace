@@ -119,6 +119,14 @@ a.ghost:hover{border-color:var(--mut)}
 .faq details{margin:0;border-bottom:1px solid var(--hair);padding:0}
 .faq summary{padding:19px 0;display:flex;align-items:flex-start;gap:13px;cursor:pointer;list-style:none;font:600 15px/1.45 "Inter",system-ui,sans-serif;color:var(--fg)}
 .faq summary::-webkit-details-marker{display:none}
+.lh{font:600 10px/1 "JetBrains Mono",monospace;letter-spacing:.18em;text-transform:uppercase;color:var(--mut);margin:34px 0 14px}
+.letters{display:grid;grid-template-columns:1fr 1fr;gap:26px}
+.letters h4{font:600 10px/1 "JetBrains Mono",monospace;letter-spacing:.18em;text-transform:uppercase;color:var(--mut);margin:0 0 10px}
+.lgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:3px 12px;font:500 11.5px/1.6 "JetBrains Mono",monospace}
+.lgrid i{display:flex;gap:6px;font-style:normal}
+.lgrid b{font-weight:600;color:var(--fg)}
+.lgrid span{color:var(--mut)}
+@media(max-width:760px){.letters{grid-template-columns:1fr}}
 .faq summary::before{content:"+";font:600 16px/1.35 "JetBrains Mono",monospace;color:var(--mut);flex:none}
 .faq details[open] summary::before{content:"\2212"}
 .faq .a{padding:0 0 20px 29px;color:var(--mut);font-size:14px;line-height:1.65;max-width:76ch;margin:0}
@@ -232,9 +240,9 @@ html{scroll-behavior:auto}
   <section class="reveal block" id="how">
     <div class="sechead"><span class="idx">01</span><h2>How it works</h2><span class="line"></span></div>
     <div class="cols">
-      <article><span class="n">01</span><h3>Choose your methods</h3><p>M2, Old Pochmann or 3-style for edges. Orozco, Old Pochmann or 3-style for corners. Each one carries its own buffer.</p></article>
-      <article><span class="n">02</span><h3>Tap the colours</h3><p>Six faces, 54 stickers, centres fixed. The net runs U on top, then L F R B, with D below it.</p></article>
-      <article><span class="n">03</span><h3>Get your letters</h3><p>Pairs to memorise, an odd-count parity warning, and the sticker-to-sticker mapping when you want to check your work.</p></article>
+      <article><span class="n">01</span><h3>Choose your methods</h3><p>Edges run M2, Old Pochmann or 3-style / commutators. Corners run Orozco, Old Pochmann or 3-style / commutators. Each method starts on its own buffer, and the buffer dropdown only lists the stickers that method can actually send from.</p></article>
+      <article><span class="n">02</span><h3>Tap the colours</h3><p>The net is six faces and 54 stickers, with the centres fixed. Pick a colour from the palette, then tap every sticker of that colour; each key counts down from nine so you can see what is left to place. U sits on top, then L F R B across, with D underneath.</p></article>
+      <article><span class="n">03</span><h3>Get your letters</h3><p>The memo comes back in pairs, in the order you solve them from the buffer. An odd number of letters raises the parity warning for that set, and Show where each sticker belongs lists what every letter is aiming at.</p></article>
     </div>
   </section>
 
@@ -242,27 +250,40 @@ html{scroll-behavior:auto}
     <div class="sechead"><span class="idx">02</span><h2>Methods and notation</h2><span class="line"></span></div>
     <div class="two">
       <div>
-        <h3>Supported</h3>
+        <h3>Edges</h3>
         <ul class="mlist">
-          <li>Edges <span>M2 &middot; Old Pochmann &middot; 3-style</span></li>
-          <li>Corners <span>Orozco &middot; Old Pochmann &middot; 3-style</span></li>
-          <li>Buffers <span>editable, starting at the method default</span></li>
+          <li>M2 <span>buffer UF (C)</span></li>
+          <li>Old Pochmann <span>buffer UR (B)</span></li>
+          <li>3-style / commutators <span>buffer UF (C)</span></li>
         </ul>
       </div>
       <div>
-        <h3>Notation</h3>
-        <p class="notation">Speffz lettering, <code>A&ndash;X</code> per set, read from the buffer. White on top, green in front, so <code>U</code> is white and <code>F</code> is green. Every memo is checked for impossible pieces, duplicate pieces and disagreeing parity before it is shown.</p>
+        <h3>Corners</h3>
+        <ul class="mlist">
+          <li>Orozco <span>buffer UFR (C)</span></li>
+          <li>Old Pochmann <span>buffer UBL (A)</span></li>
+          <li>3-style / commutators <span>buffer UFR (C)</span></li>
+        </ul>
       </div>
     </div>
+    <h3 class="lh">Letter order</h3>
+    <div class="letters">
+      <div><h4>Edges</h4><div class="lgrid"><i><b>A</b><span>UB</span></i><i><b>B</b><span>UR</span></i><i><b>C</b><span>UF</span></i><i><b>D</b><span>UL</span></i><i><b>E</b><span>LU</span></i><i><b>F</b><span>LF</span></i><i><b>G</b><span>LD</span></i><i><b>H</b><span>LB</span></i><i><b>I</b><span>FU</span></i><i><b>J</b><span>FR</span></i><i><b>K</b><span>FD</span></i><i><b>L</b><span>FL</span></i><i><b>M</b><span>RU</span></i><i><b>N</b><span>RB</span></i><i><b>O</b><span>RD</span></i><i><b>P</b><span>RF</span></i><i><b>Q</b><span>BU</span></i><i><b>R</b><span>BL</span></i><i><b>S</b><span>BD</span></i><i><b>T</b><span>BR</span></i><i><b>U</b><span>DF</span></i><i><b>V</b><span>DR</span></i><i><b>W</b><span>DB</span></i><i><b>X</b><span>DL</span></i></div></div>
+      <div><h4>Corners</h4><div class="lgrid"><i><b>A</b><span>UBL</span></i><i><b>B</b><span>UBR</span></i><i><b>C</b><span>UFR</span></i><i><b>D</b><span>UFL</span></i><i><b>E</b><span>LUB</span></i><i><b>F</b><span>LUF</span></i><i><b>G</b><span>LDF</span></i><i><b>H</b><span>LDB</span></i><i><b>I</b><span>FUL</span></i><i><b>J</b><span>FUR</span></i><i><b>K</b><span>FDR</span></i><i><b>L</b><span>FDL</span></i><i><b>M</b><span>RUF</span></i><i><b>N</b><span>RUB</span></i><i><b>O</b><span>RDB</span></i><i><b>P</b><span>RDF</span></i><i><b>Q</b><span>BUR</span></i><i><b>R</b><span>BUL</span></i><i><b>S</b><span>BDL</span></i><i><b>T</b><span>BDR</span></i><i><b>U</b><span>DFL</span></i><i><b>V</b><span>DFR</span></i><i><b>W</b><span>DBR</span></i><i><b>X</b><span>DBL</span></i></div></div>
+    </div>
+    <h3 class="lh">Buffers and checks</h3>
+    <p class="notation">Buffers are editable. Edges can start from any of the eight U and D stickers, plus the four F and B face stickers on the L and R sides. Corners can start from the eight U and D corners, and with Old Pochmann on corners, LUB (E) is offered as well. Speffz lettering, <code>A&ndash;X</code> per set, white on top and green in front, so <code>U</code> is white, <code>F</code> green, <code>R</code> red, <code>B</code> blue, <code>L</code> orange and <code>D</code> yellow. Before a memo is shown, Trace rejects pieces that cannot exist on a 3x3 and pieces that appear twice, and it flags edge and corner parity that disagree.</p>
   </section>
 
   <section class="reveal block" id="faq">
     <div class="sechead"><span class="idx">03</span><h2>Questions</h2><span class="line"></span></div>
     <div class="faq">
-      <details><summary>Does it store or send my solves?</summary><p class="a">No. Trace is one HTML file with no backend. The letters are worked out in the page and nothing is sent anywhere.</p></details>
-      <details><summary>What happens if I mis-tap a sticker?</summary><p class="a">The tool checks that every colour appears exactly nine times, that each piece is physically possible, and that edge and corner parity agree. Most single mis-taps get caught, and the warning tells you which colour to recheck.</p></details>
-      <details><summary>Which buffers does it use?</summary><p class="a">The method's own default to start with: C for M2 and 3-style edges, B for Old Pochmann edges, A for Old Pochmann corners. You can change the buffer from the dropdown once a method is chosen.</p></details>
-      <details><summary>Does it work on a phone?</summary><p class="a">Yes, it is one page sized for both. It is quicker on a laptop, since entering a cube is 54 taps.</p></details>
+      <details><summary>Does it store or send my solves?</summary><p class="a">No. Trace is a single HTML file with no backend and no analytics. The letters are worked out in the page, nothing is uploaded anywhere, and reloading the page clears the net.</p></details>
+      <details><summary>What happens if I mis-tap a sticker?</summary><p class="a">Most mistakes get caught. Trace rejects pieces that cannot exist on a 3x3 and pieces that appear twice, and it flags edge and corner parity that disagree. The warning tells you which of those it found, not which sticker to fix, so the way back is to walk the net again against the cube.</p></details>
+      <details><summary>Which buffers does it use?</summary><p class="a">Each method opens on its own default: UF (C) for M2, UR (B) for Old Pochmann edges, UBL (A) for Old Pochmann corners, and UFR (C) for Orozco and for 3-style on both edges and corners. Change it in the buffer dropdown once a method is chosen; it only lists stickers that method can send from.</p></details>
+      <details><summary>What does the parity warning mean?</summary><p class="a">An odd number of letters in a set means that set ends on a single swap, so a parity algorithm goes after it. Trace warns per set, and it warns separately when the edge and corner counts disagree, which almost always means a sticker is wrong.</p></details>
+      <details><summary>Can I check the trace by hand?</summary><p class="a">Yes. Open Show where each sticker belongs under a memo and every letter is listed with the sticker it targets, so you can follow the cycles yourself or compare them with your own trace.</p></details>
+      <details><summary>Does it work on a phone?</summary><p class="a">Yes, it is one responsive page and the net, the memo and the parity warnings all work at phone width. Entering a cube is 54 taps, so a laptop is quicker, but nothing is left out on a phone.</p></details>
     </div>
   </section>
 
