@@ -7,42 +7,60 @@
 <meta name="claude:search" content="A blindfold cubing helper for the 3x3. Pick your edge and corner methods, tap the sticker colours on a cube net, and get the Speffz memo letters, grouped in pairs, with parity warnings. Similar to a BLD memo or letter pair generator.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
-:root{--bg:#f5f4ef;--fg:#1d1c1a;--mut:#6f6d67;--card:#fff;--bd:#e3e1da;--ac:#2f5bea;--empty:#ebe9e2;--warn:#b45309;--err:#b91c1c;--sh:0 1px 2px rgba(0,0,0,.06),0 6px 18px rgba(0,0,0,.05);color-scheme:light dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141417;--fg:#eeeeec;--mut:#a09f99;--card:#1f1f24;--bd:#34343b;--ac:#7aa2ff;--empty:#2c2c33;--warn:#fbbf24;--err:#f87171;--sh:0 1px 2px rgba(0,0,0,.4)}}
-:root[data-theme="dark"]{--bg:#141417;--fg:#eeeeec;--mut:#a09f99;--card:#1f1f24;--bd:#34343b;--ac:#7aa2ff;--empty:#2c2c33;--warn:#fbbf24;--err:#f87171;--sh:0 1px 2px rgba(0,0,0,.4)}
+:root{--bg:#fbfaf7;--fg:#111112;--mut:#6b6a66;--card:#fff;--hair:#e3e1da;--cell:#f0eee7;--step:#dcd8ce;--btn:#111112;--btnfg:#fbfaf7;--focus:#6e56cf;--ac:#6e56cf;--warn:#8a4b00;--warnbg:#fdf6e7;--warnbd:#efdfb8;--err:#9b1c1c;--errbg:#fdf2f2;--errbd:#f2d3d3;--dot:rgba(17,17,18,.045);color-scheme:light dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b0b0c;--fg:#ededea;--mut:#8f8f8a;--card:#131315;--hair:#26262a;--cell:#1b1b1f;--step:#2b2b30;--btn:#ededea;--btnfg:#0b0b0c;--focus:#a48bff;--ac:#a48bff;--warn:#f0b429;--warnbg:#1f1a0e;--warnbd:#3a2f14;--err:#f58a8a;--errbg:#201214;--errbd:#3d1f22;--dot:rgba(255,255,255,.05)}}
+:root[data-theme="dark"]{--bg:#0b0b0c;--fg:#ededea;--mut:#8f8f8a;--card:#131315;--hair:#26262a;--cell:#1b1b1f;--step:#2b2b30;--btn:#ededea;--btnfg:#0b0b0c;--focus:#a48bff;--ac:#a48bff;--warn:#f0b429;--warnbg:#1f1a0e;--warnbd:#3a2f14;--err:#f58a8a;--errbg:#201214;--errbd:#3d1f22;--dot:rgba(255,255,255,.05)}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 "Inter",system-ui,-apple-system,"Segoe UI",sans-serif;padding:20px 16px 40px;max-width:560px;margin-inline:auto}
-h1{font-size:24px;font-weight:750;letter-spacing:-.02em;margin:0 0 4px}
-h2{font-size:18px;font-weight:700;margin:20px 0 10px;letter-spacing:-.01em}
-.mut{color:var(--mut);font-size:14px}
+body{margin:0;background-color:var(--bg);background-image:radial-gradient(var(--dot) 1px,transparent 1px);background-size:18px 18px;background-position:0 0;color:var(--fg);font:15.5px/1.55 "Inter",system-ui,-apple-system,"Segoe UI",sans-serif;padding:30px 18px 52px;max-width:600px;margin-inline:auto;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+h1{font-size:clamp(25px,6.4vw,31px);font-weight:700;letter-spacing:-.035em;line-height:1.08;margin:0 0 10px;text-wrap:balance}
+.sub{font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;line-height:1.5;color:var(--mut);letter-spacing:.005em}
+.rule{height:1px;background:var(--hair);margin:22px 0 0}
 .steps{display:flex;gap:6px;margin:14px 0 0}
-.steps i{flex:1;height:5px;border-radius:5px;background:var(--bd)}
-.steps i.on{background:var(--ac)}
-.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:14px;margin:12px 0;box-shadow:var(--sh)}
-select,button{font:inherit;color:var(--fg);background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px;width:100%;margin-top:8px}
-select:focus-visible,button:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
-label{display:block;margin-top:10px;font-size:13px;font-weight:600;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
-button{cursor:pointer;transition:transform .08s}
-button:active{transform:scale(.97)}
-button.go{background:var(--ac);color:#fff;border:0;font-weight:700;margin-top:16px;padding:15px;font-size:17px;box-shadow:var(--sh)}
-button:disabled{opacity:.4;cursor:default}
-button.sec{width:auto;padding:10px 16px;margin:12px 8px 0 0;font-weight:600}
-.pal{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
-.pal button{height:54px;padding:0;margin:0;color:#111;font-weight:700;font-size:13px;border:0;border-radius:14px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.2)}
-.pal button.on{outline:3px solid var(--ac);outline-offset:2px;transform:scale(1.06)}
-.wrap{overflow-x:auto;padding:6px 0}
-.net{display:grid;grid-template-columns:repeat(12,var(--s));grid-template-rows:repeat(9,var(--s));gap:3px;--s:min(6.7vw,30px);justify-content:center;margin:6px 0}
-.c{border-radius:6px;display:flex;align-items:center;justify-content:center;font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;font-weight:800;color:#111;cursor:pointer;box-shadow:inset 0 0 0 1px rgba(0,0,0,.18);transition:transform .08s}
-.c:active{transform:scale(.88)}
-.c[data-i="4"]{box-shadow:inset 0 0 0 2px rgba(0,0,0,.45);cursor:default}
-.pairs{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-.pair{font:700 24px/1 "JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:2px;background:var(--empty);border-radius:10px;padding:10px 12px}
-.warn{color:var(--warn);margin-top:10px;font-size:14px}.err{color:var(--err);margin-top:6px}
-details{margin-top:12px}summary{cursor:pointer}
+.steps i{flex:1;height:3px;border-radius:3px;background:var(--step);transition:background .2s}
+.steps i.on{background:var(--fg)}
+h2{display:flex;align-items:center;gap:12px;font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;font-weight:600;letter-spacing:.15em;text-transform:uppercase;color:var(--mut);margin:30px 0 12px}
+h2::after{content:"";flex:1;height:1px;background:var(--hair)}
+.mut{color:var(--mut);font-size:13.5px;line-height:1.55}
+.card{background:var(--card);border:1px solid var(--hair);border-radius:14px;padding:16px;margin:12px 0}
+.card b+.mut{font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;letter-spacing:.02em}
+.card>b{display:block;font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;font-weight:700;letter-spacing:.13em;text-transform:uppercase}
+select,button{font:inherit;color:var(--fg);background-color:var(--card);border:1px solid var(--hair);border-radius:10px;padding:12px 14px;width:100%;margin-top:8px}
+select{font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13.5px;appearance:none;-webkit-appearance:none;padding-right:38px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8' fill='none' stroke='%238a8a85' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center}
+select:hover{border-color:var(--mut)}
+select:focus-visible,button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+label{display:block;margin-top:16px;font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;font-size:10.5px;font-weight:600;color:var(--mut);text-transform:uppercase;letter-spacing:.15em}
+button{cursor:pointer;transition:transform .08s,filter .15s,border-color .15s}
+button:active{transform:scale(.985)}
+button.go{background-color:var(--btn);color:var(--btnfg);border-color:var(--btn);font-weight:600;margin-top:20px;padding:15px;font-size:15.5px;letter-spacing:-.005em}
+button.go:disabled{opacity:.28;cursor:default}
+button.sec{width:auto;padding:10px 15px;margin:16px 8px 0 0;font-size:13.5px;font-weight:500;color:var(--fg);opacity:.72;background-color:transparent}
+button.sec:hover{color:var(--fg);border-color:var(--mut)}
+.pal{display:grid;grid-template-columns:repeat(6,1fr);gap:7px}
+.pal button{aspect-ratio:1;padding:0;margin:0;display:flex;align-items:flex-end;justify-content:center;padding-bottom:6px;border:1px solid rgba(0,0,0,.18);border-radius:10px;background-image:none;font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;font-size:10.5px;font-weight:700;letter-spacing:0;color:#111;text-shadow:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.32)}
+.pal button[data-k="R"],.pal button[data-k="B"]{color:#fff;text-shadow:0 1px 1px rgba(0,0,0,.35)}
+.pal button.on{outline:2px solid var(--fg);outline-offset:2px;transform:scale(1.05)}
+.wrap{padding:2px 0 0}
+.net{display:grid;grid-template-columns:repeat(4,1fr);grid-template-areas:". U . ." "L F R B" ". D . .";gap:9px;max-width:420px;margin:10px auto 2px}
+.face{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:3px;aspect-ratio:1;padding:4px;border:1px solid var(--hair);border-radius:11px;background-color:var(--card)}
+.c{border-radius:4px;display:flex;align-items:center;justify-content:center;font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;font-size:10px;font-weight:700;color:rgba(17,17,18,.45);background-color:var(--cell);cursor:pointer;box-shadow:inset 0 0 0 1px rgba(0,0,0,.1);transition:transform .08s}
+.c:hover{transform:scale(1.07)}
+.c:active{transform:scale(.9)}
+.c[data-i="4"]{box-shadow:inset 0 0 0 1.5px rgba(0,0,0,.32);cursor:default;font-size:11px;font-weight:800;color:rgba(17,17,18,.62)}
+.pairs{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+.pair{font:700 24px/1 "JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.06em;background-color:transparent;border:1px solid var(--hair);border-radius:9px;padding:11px 13px;min-width:62px;text-align:center}
+.warn{color:var(--warn);background-color:var(--warnbg);border:1px solid var(--warnbd);border-left:2px solid var(--warn);border-radius:8px;padding:10px 12px;margin-top:12px;font-size:13.5px;line-height:1.5}
+.err{color:var(--err);font-size:13.5px;line-height:1.5;margin-top:8px}
+.card.err{background-color:var(--errbg);border-color:var(--errbd);border-left:2px solid var(--err);border-radius:8px;padding:12px 14px;margin:12px 0}
+details{margin-top:14px;border-top:1px solid var(--hair);padding-top:12px}
+summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:9px}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"+";font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;font-size:14px;font-weight:600;color:var(--fg);line-height:1}
+details[open] summary::before{content:"\2212"}
+details .mut{font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;line-height:1.85;margin-top:10px}
 </style></head><body>
 <h1>Trace: A 3BLD memo tool</h1>
-<div class="mut">Speffz lettering · white on top, green in front</div><div class="steps" id="steps"></div>
+<div class="sub">Speffz lettering · white on top, green in front</div><div class="steps" id="steps"></div><div class="rule"></div>
 <div id="app"></div>
 <script>
 const FACES="ULFRBD",L="ABCDEFGHIJKLMNOPQRSTUVWX";
@@ -94,9 +112,13 @@ function s1(){
 function counts(){const c={W:0,O:0,G:0,R:0,B:0,Y:0};FACES.split('').forEach(f=>st[f].forEach(x=>x&&c[x]++));return c}
 function paint(){
   const c=counts();
-  document.getElementById('pal').innerHTML=Object.keys(COL).map(k=>`<button data-k="${k}" class="${sel==k?'on':''}" style="background:${COL[k]}">${c[k]}/9</button>`).join('');
+  document.getElementById('pal').innerHTML=Object.keys(COL).map(k=>`<button data-k="${k}" class="${sel==k?'on':''}" style="background-color:${COL[k]}">${c[k]}/9</button>`).join('');
   let h='';
-  for(const f of FACES)for(let i=0;i<9;i++){const[r,cc]=O[f],x=st[f][i];h+=`<div class="c" data-f="${f}" data-i="${i}" style="grid-row:${r+(i/3|0)+1};grid-column:${cc+i%3+1};background:${x?COL[x]:'var(--empty)'}">${i==4?f:''}</div>`}
+  for(const f of FACES){
+    let cells='';
+    for(let i=0;i<9;i++){const x=st[f][i];cells+=`<div class="c" data-f="${f}" data-i="${i}" style="${x?'background-color:'+COL[x]:''}">${i==4?f:''}</div>`}
+    h+=`<div class="face" style="grid-area:${f}">${cells}</div>`;
+  }
   document.getElementById('net').innerHTML=h;
   document.getElementById('get').disabled=FACES.split('').some(f=>st[f].includes(null));
 }
