@@ -60,6 +60,8 @@ details[open] summary::before{content:"\2212"}
 details .mut{font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;line-height:1.85;margin-top:10px}
 
 /* ============ landing ============ */
+html{overflow-x:hidden}
+@supports (overflow:clip){html{overflow-x:clip}}
 .landing{width:100vw;margin-left:calc(50% - 50vw);background-image:radial-gradient(var(--dot) 1px,transparent 1px);background-size:18px 18px}
 .landing .inner{max-width:1060px;margin:0 auto;padding:0 24px}
 .skip{position:absolute;left:-9999px;top:0;z-index:40;background-color:var(--btn);color:var(--btnfg);padding:11px 16px;border-radius:0 0 9px 0;font:600 12px/1 "JetBrains Mono",monospace;letter-spacing:.06em;text-decoration:none}
