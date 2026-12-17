@@ -100,7 +100,7 @@ function analyse(k){
 }
 
 function s1(){
-  const blk=(k,t,N)=>`<div class="card"><b>${t}</b><select id="m${k}"><option value="">Choose method…</option>${Object.keys(MET[k]).map(m=>`<option${M[k]==m?' selected':''}>${m}</option>`).join('')}</select>${M[k]?`<label>Buffer<select id="b${k}">${N.map((n,i)=>(k=='e'?'UDFB'.includes(n[0])&&(!'FB'.includes(n[0])||'LR'.includes(n[1])):'UD'.includes(n[0]))?`<option value="${i}"${B[k]==i?' selected':''}>${n} (${L[i]})</option>`:'').join('')}</select></label>`:''}</div>`;
+  const blk=(k,t,N)=>`<div class="card"><b>${t}</b><select id="m${k}"><option value="">Choose method…</option>${Object.keys(MET[k]).map(m=>`<option${M[k]==m?' selected':''}>${m}</option>`).join('')}</select>${M[k]?`<label>Buffer<select id="b${k}">${N.map((n,i)=>(k=='e'?'UDFB'.includes(n[0])&&(!'FB'.includes(n[0])||'LR'.includes(n[1])):'UD'.includes(n[0])||(M[k]=='Old Pochmann'&&i==4))?`<option value="${i}"${B[k]==i?' selected':''}>${n} (${L[i]})</option>`:'').join('')}</select></label>`:''}</div>`;
   app.innerHTML=`<h2>1. Choose your methods</h2>${blk('e','Edges',EN)}${blk('c','Corners',CN)}<button class="go" id="next"${M.e&&M.c?'':' disabled'}>Continue</button>`;
   for(const k of['e','c']){
     document.getElementById('m'+k).onchange=e=>{M[k]=e.target.value;if(M[k])B[k]=L.indexOf(MET[k][M[k]]);s1()};
