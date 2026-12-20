@@ -332,7 +332,7 @@ function analyse(k){
   if(ids.size!=(k=='e'?12:8))return{err:'Duplicate '+(k=='e'?'edge':'corner')+' pieces. Recheck the colours.'};
   const pc=i=>key(N[i]),b=B[k],out=[],seen=new Set([pc(b)]);
   let cur=b;
-  while(true){const t=tgt[cur];if(pc(t)==pc(b))break;out.push(t);seen.add(pc(t));cur=t}
+  while(true){const t=tgt[cur];if(t==b)break;out.push(t);seen.add(pc(t));cur=t}
   for(let i=0;i<24;i++){
     if(seen.has(pc(i))||tgt[i]==i)continue;
     out.push(i);seen.add(pc(i));cur=i;
@@ -352,21 +352,25 @@ function s1(){
 }
 
 function counts(){const c={W:0,O:0,G:0,R:0,B:0,Y:0};FACES.split('').forEach(f=>st[f].forEach(x=>x&&c[x]++));return c}
-function paint(){
-  const c=counts();
-  document.getElementById('pal').innerHTML=Object.keys(COL).map(k=>`<button data-k="${k}" class="${sel==k?'on':''}" style="background-color:${COL[k]}">${c[k]}/9</button>`).join('');
+function build(){
+  document.getElementById('pal').innerHTML=Object.keys(COL).map(k=>`<button data-k="${k}" style="background-color:${COL[k]}"></button>`).join('');
   let h='';
   for(const f of FACES){
     let cells='';
-    for(let i=0;i<9;i++){const x=st[f][i];cells+=`<div class="c" data-f="${f}" data-i="${i}" style="${x?'background-color:'+COL[x]:''}">${i==4?f:''}</div>`}
+    for(let i=0;i<9;i++)cells+=`<div class="c" data-f="${f}" data-i="${i}">${i==4?f:''}</div>`;
     h+=`<div class="face" style="grid-area:${f}">${cells}</div>`;
   }
   document.getElementById('net').innerHTML=h;
+}
+function paint(){
+  const c=counts();
+  [].forEach.call(document.querySelectorAll('#pal button'),b=>{const k=b.dataset.k;b.classList.toggle('on',sel==k);b.textContent=c[k]+'/9'});
+  [].forEach.call(document.querySelectorAll('#net .c'),el=>{const x=st[el.dataset.f][el.dataset.i];el.style.backgroundColor=x?COL[x]:''});
   document.getElementById('get').disabled=FACES.split('').some(f=>st[f].includes(null));
 }
 function s2(){
   app.innerHTML=`<h2>2. Tap the colours</h2><div class="mut">Pick a colour, then tap stickers. Net: U on top, then L F R B, D below. Centres are fixed.</div><div class="card"><div class="pal" id="pal"></div></div><div class="wrap"><div class="net" id="net"></div></div><button class="sec" id="clr">Clear</button><button class="sec" id="back">Methods</button><button class="go" id="get" disabled>Get letters</button>`;
-  paint();
+  build();paint();
   document.getElementById('pal').onclick=e=>{const k=e.target.dataset.k;if(k){sel=k;paint()}};
   document.getElementById('net').onclick=e=>{const d=e.target.dataset;if(d.f&&d.i!=4){st[d.f][d.i]=sel;paint()}};
   document.getElementById('clr').onclick=()=>{reset();paint()};
