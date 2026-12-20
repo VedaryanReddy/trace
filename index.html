@@ -335,10 +335,21 @@ function analyse(k){
   while(true){const t=tgt[cur];if(t==b)break;out.push(t);seen.add(pc(t));cur=t}
   for(let i=0;i<24;i++){
     if(seen.has(pc(i))||tgt[i]==i)continue;
-    out.push(i);seen.add(pc(i));cur=i;
-    do{const t=tgt[cur];out.push(t);seen.add(pc(t));cur=t}while(pc(cur)!=pc(i));
+    out.push(i);seen.add(pc(i));
+    if(pc(tgt[i])==pc(i)){const t=tgt[i];out.push(t);seen.add(pc(t));continue}
+    cur=i;
+    while(true){const t=tgt[cur];out.push(t);seen.add(pc(t));cur=t;if(cur==i)break}
   }
   return{memo:out.map(i=>L[i]).join(''),tgt};
+}
+
+function reps(k){const N=k=='e'?EN:CN,o=[],s=new Set();for(let i=0;i<24;i++){const q=key(N[i]);if(!s.has(q)){s.add(q);o.push(i)}}return o}
+function permOdd(k,tgt){
+  const N=k=='e'?EN:CN,R=reps(k),ix={};R.forEach((p,i)=>ix[key(N[p])]=i);
+  const perm=R.map(p=>ix[key(N[tgt[p]])]),vis=new Array(R.length).fill(false);
+  let t=0;
+  for(let i=0;i<R.length;i++){if(vis[i])continue;let c=0,cur=i;while(!vis[cur]){vis[cur]=true;cur=perm[cur];c++}t+=c-1}
+  return t%2;
 }
 
 function s1(){
@@ -391,7 +402,7 @@ function s3(){
       else{n[k]=r[k].memo.length;const m=r[k].memo;h+=`<div class="pairs">${m?m.match(/.{1,2}/g).map((p,i)=>`<span class="pair" style="--i:${i}">${p}</span>`).join(''):'<span class="mut">Solved, no letters needed</span>'}</div>${n[k]%2?'<div class="warn">Odd count: parity, do your parity algorithm after this.</div>':''}<details><summary class="mut">Show where each sticker belongs</summary><div class="mut">${r[k].tgt.map((t,i)=>N[i]+' ('+L[i]+') → '+N[t]+' ('+L[t]+')').join('<br>')}</div></details>`}
       h+='</div>';
     }
-    if(n.e!=null&&n.c!=null&&n.e%2!=n.c%2)h+='<div class="card err">Edge and corner parity disagree, so some sticker is probably wrong. Recheck the net.</div>';
+    if(n.e!=null&&n.c!=null&&permOdd('e',r.e.tgt)!=permOdd('c',r.c.tgt))h+='<div class="card err">Edge and corner parity disagree, so some sticker is probably wrong. Recheck the net.</div>';
   }
   app.innerHTML=h+'<button class="sec" id="edit">Edit colours</button><button class="sec" id="meth">Change methods</button>';
   document.getElementById('edit').onclick=()=>{step=2;s2()};
