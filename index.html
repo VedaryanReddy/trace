@@ -200,6 +200,59 @@ html.motion details{animation:inkIn .45s cubic-bezier(.2,.7,.2,1) both;animation
 @media (prefers-reduced-motion: reduce){
 html{scroll-behavior:auto}
 }
+/* ============ trace additions: modes, scramble, timer, trace check, settings ============ */
+.seg{display:flex;gap:6px;margin:6px 0 2px}
+.seg button{flex:1;margin:0;padding:10px 8px;border-radius:9px;font:600 10.5px/1.2 "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--mut);background-color:transparent}
+.seg button.on{color:var(--btnfg);background-color:var(--btn);border-color:var(--btn)}
+.scr{margin-top:10px}
+.scr .row{display:flex;gap:7px;margin-top:8px;flex-wrap:wrap}
+.scr button.sec{margin:0;padding:9px 12px;font-size:12.5px}
+.scr .tok{font:600 15px/1.5 "JetBrains Mono",monospace;letter-spacing:.04em;word-break:break-word;background-color:var(--cell);border:1px solid var(--hair);border-radius:9px;padding:10px 12px;margin-top:8px;display:block}
+.scr input{font:500 13.5px/1.4 "JetBrains Mono",monospace;color:var(--fg);background-color:var(--card);border:1px solid var(--hair);border-radius:10px;padding:11px 12px;width:100%;margin-top:8px}
+.scr input:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.clock{display:flex;gap:10px;margin-top:12px}
+.clock div{flex:1;border:1px solid var(--hair);border-radius:10px;padding:10px 12px;background-color:var(--card)}
+.clock b{display:block;font:700 22px/1.1 "JetBrains Mono",monospace;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.clock span{display:block;font:600 9.5px/1.6 "JetBrains Mono",monospace;letter-spacing:.16em;text-transform:uppercase;color:var(--mut);margin-top:4px}
+.clock div.live b{color:var(--ac)}
+.best{font:500 10.5px/1.6 "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin-top:10px}
+.memo-in{font:600 17px/1.5 "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--fg);background-color:var(--card);border:1px solid var(--hair);border-radius:10px;padding:12px 13px;width:100%;margin-top:8px}
+.memo-in:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.memo-in.bad{border-color:var(--err);background-color:var(--errbg)}
+.memo-in.good{border-color:#16a34a}
+.chk{margin-top:10px}
+.chk .line{display:flex;gap:9px;align-items:baseline;font-size:13.5px;line-height:1.55;margin-top:6px}
+.chk .k{font:600 9.5px/1.6 "JetBrains Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);flex:none;width:74px}
+.chk .v{color:var(--fg)}
+.chk .v em{font:700 12px/1 "JetBrains Mono",monospace;font-style:normal;letter-spacing:.06em;color:var(--err)}
+.ok{color:#15803d;background-color:#f0fdf4;border:1px solid #bbf7d0;border-left:2px solid #16a34a;border-radius:8px;padding:10px 12px;margin-top:12px;font-size:13.5px;line-height:1.5}
+:root[data-theme="dark"] .ok{color:#86efac;background-color:#0f1f14;border-color:#1d3a25}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .ok{color:#86efac;background-color:#0f1f14;border-color:#1d3a25}}
+.dots{display:flex;gap:5px;flex-wrap:wrap;margin-top:8px}
+.dots i{font:700 12px/1 "JetBrains Mono",monospace;font-style:normal;letter-spacing:.06em;border:1px solid var(--hair);border-radius:6px;padding:6px 7px;color:var(--err);background-color:var(--errbg)}
+.panel{position:fixed;inset:0;z-index:60;background-color:rgba(0,0,0,.32);display:none;overflow:auto;padding:18px}
+.panel.on{display:block}
+.panel .sheet{max-width:600px;margin:0 auto;background-color:var(--bg);border:1px solid var(--hair);border-radius:16px;padding:18px 18px 24px;box-shadow:0 18px 50px rgba(0,0,0,.28)}
+.panel h3{font:600 11px/1 "JetBrains Mono",monospace;letter-spacing:.16em;text-transform:uppercase;color:var(--mut);margin:22px 0 10px;display:flex;align-items:center;gap:10px}
+.panel h3::after{content:"";flex:1;height:1px;background-color:var(--hair)}
+.panel .close{width:auto;float:right;margin:0;padding:8px 12px;font-size:12.5px}
+.panel input.sch{font:600 14px/1.4 "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--fg);background-color:var(--card);border:1px solid var(--hair);border-radius:10px;padding:11px 12px;width:100%;margin-top:6px}
+.panel .hint{font:500 11px/1.6 "JetBrains Mono",monospace;color:var(--mut);margin-top:6px}
+.panel .hint.bad{color:var(--err)}
+.wsel{display:flex;flex-wrap:wrap;gap:4px;margin-top:10px}
+.wsel button{width:auto;margin:0;padding:7px 9px;font:600 11px/1 "JetBrains Mono",monospace;border-radius:7px;color:var(--mut);background-color:transparent}
+.wsel button.on{color:var(--btnfg);background-color:var(--btn);border-color:var(--btn)}
+.wrow{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:12px}
+.wc{display:flex;align-items:center;gap:7px;border:1px solid var(--hair);border-radius:8px;padding:4px 6px 4px 8px;background-color:var(--card);margin:0}
+.wc b{font:700 10.5px/1 "JetBrains Mono",monospace;letter-spacing:.08em;color:var(--mut);flex:none;width:22px;text-transform:none}
+.wc input{font:500 12px/1.2 "JetBrains Mono",monospace;color:var(--fg);background:transparent;border:0;padding:5px 2px;width:100%;min-width:0;margin:0}
+.wc input:focus-visible{outline:2px solid var(--focus);outline-offset:1px;border-radius:4px}
+
+.mut a,.sub a{color:inherit;border-bottom:1px solid var(--hair);text-decoration:none}
+.mut a:hover{border-color:var(--mut)}
+
+.chk .v.mono{font-family:"JetBrains Mono",ui-monospace,Menlo,monospace;font-size:12.5px;letter-spacing:.08em}
+
 </style></head><body>
 
 <div class="landing">
@@ -224,13 +277,13 @@ html{scroll-behavior:auto}
         <a class="cta" href="#tool">Open the tool</a>
         <a class="ghost" href="#how">How it works</a>
       </div>
-      <p class="micro">No account. Nothing leaves the page. One file.</p>
+      <p class="micro">No account. Nothing leaves the page. Settings stay in your browser.</p>
     </div>
     <figure class="spec">
       <figcaption><span>Fig. 1 &mdash; memo readout</span><span>M2 &middot; Orozco</span></figcaption>
       <div class="mini"><div class="f" style="grid-area:U"><div class="s" style="background:#facc15"></div><div class="s" style="background:#2563eb"></div><div class="s" style="background:#16a34a"></div><div class="s" style="background:#2563eb"></div><div class="s" style="background:#f4f4f4"></div><div class="s" style="background:#f4f4f4"></div><div class="s" style="background:#dc2626"></div><div class="s" style="background:#facc15"></div><div class="s" style="background:#ff8c1a"></div></div><div class="f" style="grid-area:L"><div class="s" style="background:#ff8c1a"></div><div class="s" style="background:#f4f4f4"></div><div class="s" style="background:#2563eb"></div><div class="s" style="background:#f4f4f4"></div><div class="s" style="background:#ff8c1a"></div><div class="s" style="background:#2563eb"></div><div class="s" style="background:#dc2626"></div><div class="s" style="background:#16a34a"></div><div class="s" style="background:#2563eb"></div></div><div class="f" style="grid-area:F"><div class="s" style="background:#facc15"></div><div class="s" style="background:#ff8c1a"></div><div class="s" style="background:#f4f4f4"></div><div class="s" style="background:#facc15"></div><div class="s" style="background:#16a34a"></div><div class="s" style="background:#dc2626"></div><div class="s" style="background:#facc15"></div><div class="s" style="background:#dc2626"></div><div class="s" style="background:#dc2626"></div></div><div class="f" style="grid-area:R"><div class="s" style="background:#2563eb"></div><div class="s" style="background:#dc2626"></div><div class="s" style="background:#dc2626"></div><div class="s" style="background:#2563eb"></div><div class="s" style="background:#dc2626"></div><div class="s" style="background:#16a34a"></div><div class="s" style="background:#2563eb"></div><div class="s" style="background:#facc15"></div><div class="s" style="background:#f4f4f4"></div></div><div class="f" style="grid-area:B"><div class="s" style="background:#facc15"></div><div class="s" style="background:#ff8c1a"></div><div class="s" style="background:#16a34a"></div><div class="s" style="background:#ff8c1a"></div><div class="s" style="background:#2563eb"></div><div class="s" style="background:#ff8c1a"></div><div class="s" style="background:#ff8c1a"></div><div class="s" style="background:#facc15"></div><div class="s" style="background:#16a34a"></div></div><div class="f" style="grid-area:D"><div class="s" style="background:#ff8c1a"></div><div class="s" style="background:#16a34a"></div><div class="s" style="background:#f4f4f4"></div><div class="s" style="background:#f4f4f4"></div><div class="s" style="background:#facc15"></div><div class="s" style="background:#dc2626"></div><div class="s" style="background:#f4f4f4"></div><div class="s" style="background:#16a34a"></div><div class="s" style="background:#16a34a"></div></div></div>
       <div class="pairs2"><span class="p">XA</span><span class="p">RE</span><span class="p">AF</span><span class="p">SU</span><span class="p">JN</span><span class="p">LO</span><span class="p">V</span></div>
-      <p class="note">Edges &middot; M2 &middot; buffer UF &middot; parity: odd</p>
+      <p class="note">Edges &middot; M2 &middot; buffer DF &middot; parity: odd</p>
     </figure>
   </section>
 
@@ -244,7 +297,7 @@ html{scroll-behavior:auto}
   <section class="reveal block" id="how">
     <div class="sechead"><span class="idx">01</span><h2>How it works</h2><span class="line"></span></div>
     <div class="cols">
-      <article><span class="n">01</span><h3>Choose your methods</h3><p>Edges run M2, Old Pochmann or 3-style / commutators. Corners run Orozco, Old Pochmann or 3-style / commutators. Each method starts on its own buffer, and the buffer dropdown only lists the stickers that method can actually send from.</p></article>
+      <article><span class="n">01</span><h3>Choose your methods</h3><p>Edges run M2, Old Pochmann or 3-style / commutators. Corners run Orozco, Old Pochmann or 3-style / commutators. Each method starts on its own buffer, and any edge or corner can be set as the buffer instead.</p></article>
       <article><span class="n">02</span><h3>Tap the colours</h3><p>The net is six faces and 54 stickers, with the centres fixed. Pick a colour from the palette, then tap every sticker of that colour; each key counts down from nine so you can see what is left to place. U sits on top, then L F R B across, with D underneath.</p></article>
       <article><span class="n">03</span><h3>Get your letters</h3><p>The memo comes back in pairs, in the order you solve them from the buffer. An odd number of letters raises the parity warning for that set, and Show where each sticker belongs lists what every letter is aiming at.</p></article>
     </div>
@@ -256,7 +309,7 @@ html{scroll-behavior:auto}
       <div>
         <h3>Edges</h3>
         <ul class="mlist">
-          <li>M2 <span>buffer UF (C)</span></li>
+          <li>M2 <span>buffer DF (U)</span></li>
           <li>Old Pochmann <span>buffer UR (B)</span></li>
           <li>3-style / commutators <span>buffer UF (C)</span></li>
         </ul>
@@ -276,18 +329,18 @@ html{scroll-behavior:auto}
       <div><h4>Corners</h4><div class="lgrid"><i><b>A</b><span>UBL</span></i><i><b>B</b><span>UBR</span></i><i><b>C</b><span>UFR</span></i><i><b>D</b><span>UFL</span></i><i><b>E</b><span>LUB</span></i><i><b>F</b><span>LUF</span></i><i><b>G</b><span>LDF</span></i><i><b>H</b><span>LDB</span></i><i><b>I</b><span>FUL</span></i><i><b>J</b><span>FUR</span></i><i><b>K</b><span>FDR</span></i><i><b>L</b><span>FDL</span></i><i><b>M</b><span>RUF</span></i><i><b>N</b><span>RUB</span></i><i><b>O</b><span>RDB</span></i><i><b>P</b><span>RDF</span></i><i><b>Q</b><span>BUR</span></i><i><b>R</b><span>BUL</span></i><i><b>S</b><span>BDL</span></i><i><b>T</b><span>BDR</span></i><i><b>U</b><span>DFL</span></i><i><b>V</b><span>DFR</span></i><i><b>W</b><span>DBR</span></i><i><b>X</b><span>DBL</span></i></div></div>
     </div>
     <h3 class="lh">Buffers and checks</h3>
-    <p class="notation">Buffers are editable. Edges can start from any of the eight U and D stickers, plus the four F and B face stickers on the L and R sides. Corners can start from the eight U and D corners, and with Old Pochmann on corners, LUB (E) is offered as well. Speffz lettering, <code>A&ndash;X</code> per set: white on top and green in front, with <code>A&ndash;D</code> on white, <code>E&ndash;H</code> on orange, <code>I&ndash;L</code> on green, <code>M&ndash;P</code> on red, <code>Q&ndash;T</code> on blue and <code>U&ndash;X</code> on yellow, the same four-per-face order on both edges and corners. Before a memo is shown, Trace rejects pieces that cannot exist on a 3x3 and pieces that appear twice, and it flags edge and corner parity that disagree.</p>
+    <p class="notation">Buffers are editable. Any of the twelve edges can be the edge buffer and any of the eight corners the corner buffer; with Old Pochmann on corners, LUB (E) is offered as well. Speffz lettering, <code>A&ndash;X</code> per set: white on top and green in front, with <code>A&ndash;D</code> on white, <code>E&ndash;H</code> on orange, <code>I&ndash;L</code> on green, <code>M&ndash;P</code> on red, <code>Q&ndash;T</code> on blue and <code>U&ndash;X</code> on yellow, the same four-per-face order on both edges and corners. Before a memo is shown, Trace rejects pieces that cannot exist on a 3x3 and pieces that appear twice, and it flags edge and corner parity that disagree.</p>
   </section>
 
   <section class="reveal block" id="faq">
     <div class="sechead"><span class="idx">03</span><h2>Questions</h2><span class="line"></span></div>
     <div class="faq">
-      <details><summary>Does it store or send my solves?</summary><p class="a">No. Trace is a single HTML file with no backend and no analytics. The letters are worked out in the page, nothing is uploaded anywhere, and reloading the page clears the net.</p></details>
+      <details><summary>Does it store or send my solves?</summary><p class="a">No. Trace is a single HTML file with no backend and no analytics. The letters are worked out in the page and nothing is sent anywhere. Your settings, best times and custom words are kept in this browser only, and the net itself clears on reload.</p></details>
       <details><summary>What happens if I mis-tap a sticker?</summary><p class="a">Most mistakes get caught. Trace rejects pieces that cannot exist on a 3x3 and pieces that appear twice, and it flags edge and corner parity that disagree. The warning tells you which of those it found, not which sticker to fix, so the way back is to walk the net again against the cube.</p></details>
       <details><summary>Which buffers does it use?</summary><p class="a">Each method opens on its own default: UF (C) for M2, UR (B) for Old Pochmann edges, UBL (A) for Old Pochmann corners, and UFR (C) for Orozco and for 3-style on both edges and corners. Change it in the buffer dropdown once a method is chosen; it only lists stickers that method can send from.</p></details>
-      <details><summary>What does the parity warning mean?</summary><p class="a">An odd number of letters in a set means that set ends on a single swap, so a parity algorithm goes after it. Trace warns per set, and it warns separately when the edge and corner counts disagree, which almost always means a sticker is wrong.</p></details>
+      <details><summary>What does the parity warning mean?</summary><p class="a">An odd number of letters in a set means that set ends on a single swap, so the parity algorithm goes between the edges and the corners. Trace warns per set, and it warns separately when the edge and corner counts disagree, which almost always means a sticker is wrong.</p></details>
       <details><summary>Can I check the trace by hand?</summary><p class="a">Yes. Open Show where each sticker belongs under a memo and every letter is listed with the sticker it targets, so you can follow the cycles yourself or compare them with your own trace.</p></details>
-      <details><summary>Does it work on a phone?</summary><p class="a">Yes, it is one responsive page and the net, the memo and the parity warnings all work at phone width. Entering a cube is 54 taps, so a laptop is quicker, but nothing is left out on a phone.</p></details>
+      <details><summary>Does it work on a phone?</summary><p class="a">Yes, it is one responsive page and the net, the memo and the parity warnings all work at phone width. Entering a cube by hand is 54 taps, so generate or paste a scramble when you are on a phone.</p></details>
     </div>
   </section>
 
@@ -314,15 +367,15 @@ const CN="UBL UBR UFR UFL LUB LUF LDF LDB FUL FUR FDR FDL RUF RUB RDB RDF BUR BU
 const EI={U:{B:1,R:5,F:7,L:3},L:{U:1,F:5,D:7,B:3},F:{U:1,R:5,D:7,L:3},R:{U:1,B:5,D:7,F:3},B:{U:1,L:5,D:7,R:3},D:{F:1,R:5,B:7,L:3}};
 const CI={U:{BL:0,BR:2,FR:8,FL:6},L:{BU:0,FU:2,DF:8,BD:6},F:{LU:0,RU:2,DR:8,DL:6},R:{FU:0,BU:2,BD:8,DF:6},B:{RU:0,LU:2,DL:8,DR:6},D:{FL:0,FR:2,BR:8,BL:6}};
 const O={U:[0,3],L:[3,0],F:[3,3],R:[3,6],B:[3,9],D:[6,3]};
-const MET={e:{"Old Pochmann":'B',"M2":'C',"3-style / commutators":'C'},c:{"Old Pochmann":'A',"3-style / commutators":'C',"Orozco":'C'}};
+const MET={e:{"Old Pochmann":'B',"M2":'U',"3-style / commutators":'C'},c:{"Old Pochmann":'A',"3-style / commutators":'C',"Orozco":'C'}};
 const key=n=>n.split('').sort().join('');
 const fl=n=>n.length==2?EI[n[0]][n[1]]:CI[n[0]][key(n.slice(1))];
 let step=1,sel='W',M={e:'',c:''},B={e:0,c:0},st={};
 function reset(){FACES.split('').forEach(f=>{st[f]=Array(9).fill(null);st[f][4]=CEN[f]})}reset();
 const app=document.getElementById('app');
 
-function analyse(k){
-  const N=k=='e'?EN:CN,val=i=>C2F[st[N[i][0]][fl(N[i])]],tgt=[],ids=new Set();
+function analyse(k,state){
+  const S=state||st,N=k=='e'?EN:CN,val=i=>C2F[S[N[i][0]][fl(N[i])]],tgt=[],ids=new Set();
   for(let i=0;i<24;i++){
     const idset=N.map((m,j)=>key(m)==key(N[i])?val(j):'').join('').split('').sort().join('');
     const t=N.findIndex(m=>m[0]==val(i)&&key(m)==idset);
@@ -411,6 +464,559 @@ function s3(){
 function dots(n){document.getElementById('steps').innerHTML=[1,2,3].map(i=>`<i class="${i<=n?'on':''}"></i>`).join('')}
 ['s1','s2','s3'].forEach((n,i)=>{const f=window[n];window[n]=()=>{f();dots(i+1)}});
 s1();
+</script>
+<script>
+/* ---- trace: cube engine, schemes, storage, trace checking ---- */
+var ST={e:"",c:""};
+var TR = (function(){
+var NRM={U:[0,1,0],D:[0,-1,0],F:[0,0,1],B:[0,0,-1],R:[1,0,0],L:[-1,0,0]};
+var BAS={U:[[1,0,0],[0,0,1]],D:[[1,0,0],[0,0,-1]],F:[[1,0,0],[0,-1,0]],B:[[-1,0,0],[0,-1,0]],R:[[0,0,-1],[0,-1,0]],L:[[0,0,1],[0,-1,0]]};
+var FL="ULFRBD".split("");
+function geo(f,i){var n=NRM[f],r=BAS[f][0],d=BAS[f][1],row=(i/3)|0,col=i%3;
+  return {p:[n[0]+r[0]*(col-1)+d[0]*(row-1),n[1]+r[1]*(col-1)+d[1]*(row-1),n[2]+r[2]*(col-1)+d[2]*(row-1)],n:n.slice()}}
+var CELLS=[],IX={};
+FL.forEach(function(f){for(var i=0;i<9;i++){var g=geo(f,i);CELLS.push({f:f,i:i,p:g.p,n:g.n});IX[f+i]=CELLS.length-1}});
+function rot(v,a,t){var c=Math.round(Math.cos(t)),s=Math.round(Math.sin(t));
+  var dt=a[0]*v[0]+a[1]*v[1]+a[2]*v[2];
+  var cr=[a[1]*v[2]-a[2]*v[1],a[2]*v[0]-a[0]*v[2],a[0]*v[1]-a[1]*v[0]];
+  return [v[0]*c+cr[0]*s+a[0]*dt*(1-c),v[1]*c+cr[1]*s+a[1]*dt*(1-c),v[2]*c+cr[2]*s+a[2]*dt*(1-c)].map(Math.round)}
+var K3=function(v){return v.join(",")};
+var LOOK={};CELLS.forEach(function(c,k){LOOK[c.f+":"+K3(c.p)+":"+K3(c.n)]=k});
+/* one clockwise quarter turn of face f: dest[src] */
+function quarter(f){var n=NRM[f],out=CELLS.map(function(c,k){return k});
+  CELLS.forEach(function(c,k){
+    if(c.p[0]*n[0]+c.p[1]*n[1]+c.p[2]*n[2]!==1)return;
+    var p=rot(c.p,n,-Math.PI/2),m=rot(c.n,n,-Math.PI/2),d=LOOK["?"];
+    for(var g in LOOK){var parts=g.split(":");if(parts[1]===K3(p)&&parts[2]===K3(m)){d=LOOK[g];break}}
+    out[k]=d;
+  });
+  return out}
+var PERM={};FL.forEach(function(f){PERM[f]=quarter(f)});
+function flat(st){var a=[];FL.forEach(function(f){for(var i=0;i<9;i++)a[IX[f+i]]=st[f][i]});return a}
+function unflat(a){var st={};FL.forEach(function(f){st[f]=[];for(var i=0;i<9;i++)st[f][i]=a[IX[f+i]]});return st}
+function turn(st,f,k){var p=PERM[f],a=flat(st),b=a.slice();
+  for(var n=0;n<k;n++){for(var s=0;s<54;s++)b[p[s]]=a[s];a=b.slice()}
+  return unflat(a)}
+var MOVES=/^([UDLRFB])(2|'|)$/;
+function parseScramble(txt){
+  var out=[],bad=[];
+  (txt||"").trim().split(/[\s,]+/).forEach(function(t){
+    if(!t)return;var m=t.toUpperCase().match(MOVES);
+    if(!m){bad.push(t);return}
+    out.push({f:m[1],k:m[2]==="2"?2:m[2]==="'"?3:1,tok:t.toUpperCase()});
+  });
+  return {moves:out,bad:bad}}
+function solved(){var st={};FL.forEach(function(f){st[f]=[];for(var i=0;i<9;i++)st[f][i]=CEN[f]});return st}
+function applyScramble(st,moves){moves.forEach(function(m){st=turn(st,m.f,m.k)});return st}
+function randomScramble(len){
+  var F="UDLRFB".split(""),ax={U:"y",D:"y",L:"x",R:"x",F:"z",B:"z"},last="",run=0,out=[];
+  for(var i=0;i<(len||20);i++){
+    var f,g=0;
+    do{f=F[(Math.random()*6)|0];g++}while(g<40&&(f===last||(ax[f]===ax[last]&&run>=2)));
+    run=(ax[f]===ax[last])?run+1:1;last=f;
+    out.push(f+(Math.random()<.5?"":(Math.random()<.4?"2":"'")));
+  }
+  return out.join(" ")}
+
+/* ---- letter schemes ---- */
+var SPEFFZ="ABCDEFGHIJKLMNOPQRSTUVWX";
+function schemeLetters(){return {e:ST.e||SPEFFZ,c:ST.c||SPEFFZ}}
+function LET(k,i){return schemeLetters()[k].charAt(i)}
+function letterIx(k,ch){return schemeLetters()[k].indexOf(ch)}
+function checkScheme(s){
+  if(s.length!==24)return "Needs exactly 24 letters, got "+s.length+".";
+  if(!/^[A-Za-z]{24}$/.test(s))return "Letters A to Z only.";
+  var u=s.toUpperCase(),seen={};
+  for(var i=0;i<24;i++){if(seen[u[i]])return "Letter "+u[i]+" appears twice.";seen[u[i]]=1}
+  return ""}
+
+/* ---- sticker cells ---- */
+function cellOf(name){return {f:name.charAt(0),i:fl(name)}}
+function homeOf(name){return CEN[name.charAt(0)]}
+function isHome(st,name){var c=cellOf(name);return st[c.f][c.i]===CEN[c.f]}
+var EDGE_PIECES=[],CORNER_PIECES=[];
+(function(){
+  var i,j;
+  for(i=0;i<24;i++){var e=EN[i],k=key(e),f=false;
+    for(j=0;j<EDGE_PIECES.length;j++)if(EDGE_PIECES[j].k===k)f=true;
+    if(!f){var list=[];for(j=0;j<24;j++)if(key(EN[j])===k)list.push(j);EDGE_PIECES.push({k:k,ix:list})}}
+  for(i=0;i<24;i++){var c=CN[i],k2=key(c),g=false;
+    for(j=0;j<CORNER_PIECES.length;j++)if(CORNER_PIECES[j].k===k2)g=true;
+    if(!g){var l2=[];for(j=0;j<24;j++)if(key(CN[j])===k2)l2.push(j);CORNER_PIECES.push({k:k2,ix:l2})}}
+})();
+
+
+/* ---- piece-level model: a shot moves the buffer piece to the target position ---- */
+var FACE_ORD="UDFBRL";
+function nrm(name){var c=CELLS[IX[name.charAt(0)+fl(name)]];return c.n}
+function cellsOfPiece(k,name){ /* all sticker names on the same piece, given one */
+  var N=(k==="e")?EN:CN,pid=key((k==="e")?name:name),out=[];
+  for(var i=0;i<24;i++){if(key(N[i])===pid)out.push(N[i])}
+  out.sort(function(a,b){return FACE_ORD.indexOf(a.charAt(0))-FACE_ORD.indexOf(b.charAt(0))});
+  return out}
+function det3(a,b,c){return a[0]*(b[1]*c[2]-b[2]*c[1])-a[1]*(b[0]*c[2]-b[2]*c[0])+a[2]*(b[0]*c[1]-b[1]*c[0])}
+/* swap the piece on the buffer sticker with the piece on the target sticker,
+   oriented so the colour on the buffer sticker lands on the target sticker */
+function shoot(st,k,bName,tName){
+  var pb=cellsOfPiece(k,bName),pt=cellsOfPiece(k,tName);
+  /* put the buffer sticker first, and the target sticker first on the other side */
+  pb=pb.filter(function(x){return x!==bName});pb.unshift(bName);
+  pt=pt.filter(function(x){return x!==tName});pt.unshift(tName);
+  if(pb.length===3){
+    var A=det3(nrm(pb[0]),nrm(pb[1]),nrm(pb[2])),B=det3(nrm(pt[0]),nrm(pt[1]),nrm(pt[2]));
+    if(A!==B){var t=pt[1];pt[1]=pt[2];pt[2]=t}
+  }
+  var va=pb.map(function(n){var c=cellOf(n);return st[c.f][c.i]});
+  var vb=pt.map(function(n){var c=cellOf(n);return st[c.f][c.i]});
+  var i,c;
+  for(i=0;i<pt.length;i++){c=cellOf(pt[i]);st[c.f][c.i]=va[i]}
+  for(i=0;i<pb.length;i++){c=cellOf(pb[i]);st[c.f][c.i]=vb[i]}
+  return st}
+
+/* ---- memo check: validate a typed memo as a cycle decomposition of the state ----
+   sigma(i) = the sticker whose colour belongs at i. A correct memo walks sigma from the
+   buffer, and may break into any piece that still needs work, in any order. */
+function pieceOf(name){return key(name)}
+function pieceCells(k,pid){var N=(k==="e")?EN:CN,out=[];for(var i=0;i<24;i++)if(key(N[i])===pid)out.push(i);return out}
+function memoCheck(k,state,bufIx,letters){
+  var N=(k==="e")?EN:CN,r=analyse(k,state);
+  var rep={ok:false,err:r.err||"",first:null,early:null,unknown:[],unsolved:[],flipped:[],moved:[],applied:0,total:0};
+  if(r.err)return rep;
+  var tg=r.tgt,need={},needN=0,i;
+  for(i=0;i<24;i++){if(!isHome(state,N[i])){var p0=pieceOf(N[i]);if(!need[p0]){need[p0]=1;needN++}}}
+  rep.total=needN;
+  if(needN===0){rep.ok=letters.length===0;if(letters.length)rep.early={at:0};return rep}
+  var seen={},cur=bufIx;
+  seen[pieceOf(N[bufIx])]=1;
+  for(i=0;i<letters.length;i++){
+    var ch=letters.charAt(i),t=letterIx(k,ch);
+    if(t<0){rep.unknown.push(ch);continue}
+    var fresh=!seen[pieceOf(N[t])]&&need[pieceOf(N[t])];
+    if(tg[cur]===t){cur=t}
+    else if(fresh){cur=t}
+    else{rep.first={at:i+1,ch:ch,sticker:N[t],expect:LET(k,tg[cur])};return rep}
+    seen[pieceOf(N[cur])]=1;rep.applied++;
+    var all=true;
+    for(var q in need)if(!seen[q])all=false;
+    if(all&&i<letters.length-1&&!rep.early)rep.early={at:i+1};
+  }
+  var closed=!!seen[pieceOf(N[tg[cur]])];
+  rep.ok=(rep.applied>0&&closed);
+  for(var q2 in need){if(!seen[q2])rep.unsolved.push(pieceCells(k,q2)[0])}
+  if(rep.ok){rep.ok=rep.unsolved.length===0}
+  if(rep.unknown.length)rep.ok=false;
+  /* classify what is left over, using the state as it was */
+  var P=(k==="e")?EDGE_PIECES:CORNER_PIECES;
+  P.forEach(function(p){
+    var cells=p.ix.map(function(x){return N[x]}),home=true,setNow=[],setHome=[];
+    cells.forEach(function(n){if(!isHome(state,n))home=false;setNow.push(state[cellOf(n).f][cellOf(n).i]);setHome.push(homeOf(n))});
+    if(home)return;
+    if(setNow.slice().sort().join("")===setHome.slice().sort().join(""))rep.flipped.push(p.ix[0]);else rep.moved.push(p.ix[0]);
+  });
+  return rep}
+function solvedState(st){
+  for(var f in st){for(var i=0;i<9;i++)if(st[f][i]!==CEN[f])return false}
+  return true}
+
+/* ---- storage ---- */
+var KEY="trace.v1";
+function load(){try{return JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){return{}}}
+function save(o){try{localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}}
+return {turn:turn,flat:flat,unflat:unflat,parseScramble:parseScramble,solved:solved,applyScramble:applyScramble,
+  randomScramble:randomScramble,PERM:PERM,memoCheck:memoCheck,solvedState:solvedState,
+  LET:LET,letterIx:letterIx,checkScheme:checkScheme,schemeLetters:schemeLetters,load:load,save:save,
+  isHome:isHome,cellOf:cellOf,homeOf:homeOf,shoot:shoot,cellsOfPiece:cellsOfPiece,EDGE_PIECES:EDGE_PIECES,CORNER_PIECES:CORNER_PIECES,SPEFFZ:SPEFFZ}
+})();
+
+/* starter letter-pair words, row = first letter, column = second, Speffz order A..X */
+var WDATA={
+A:"apple axe arrow ant angel apron anchor alley arm acorn ash album amber atlas attic awning almond artist anvil atom alarm arcade avenue ashtray",
+B:"bear boat bell bone bird bridge button basket bottle brush bread brick bucket balloon bench banana blade broom badge barrel beacon beetle blanket buckle",
+C:"cat cup car clock cloud chair candle camera carrot castle coin comb crown cradle cactus cabin carpet cherry chain cliff coral crane crate clown",
+D:"dog door duck drum dice desk dish doll dragon dress drill dart diamond dune domino dagger dolphin donut dome drain daisy diver drawer dust",
+E:"egg eagle earring envelope engine elbow elephant ember eraser easel echo eclipse edge eel elevator elf emerald eggplant espresso exit eyebrow exam eclair essay",
+F:"fish fork flag frog feather fence fire flute farm fox fan frame finger field forest fossil funnel fountain fridge flame frost fiddle fabric falcon",
+G:"goat gate glass ghost guitar garden gold glove grape giraffe gun gift globe goose grass grater gecko gong gauge garage ginger gnome glacier granola",
+H:"hat horse house hand hammer heart honey hook hill harp helmet hive hedge heron hinge hammock helicopter harbor hazel hose hurdle hazelnut hunter hydrant",
+I:"igloo ice insect ink iron island ivory iris ivy inbox index inlet iceberg icicle idol iguana impala infant ingot inkwell inn invoice icebox inch",
+J:"jar jug jasmine jam jet jewel jigsaw jungle jelly juice jockey jaguar jellyfish journal jumper junk judge javelin jellybean jogger jester jewelry joystick jumbo",
+K:"kite key king knife kaleidoscope kitten koala knot kangaroo kayak kennel kernel kilt kimono kitchen kiwi knee knight kazoo ketchup keyboard kidney kilo kicker",
+L:"lamp leaf lion lock lighthouse lake lemon letter lizard log light label lace lantern laser lawn lawyer leash lens lever library lily limo lipstick",
+M:"moon map mouse milk mop mask magnet monkey marmalade mushroom mug mail mitten mango marble market meadow medal melon metal microscope microwave motor mountain",
+N:"net nail nose nest needle note nut napkin nap noodle necklace nectar nettle newspaper night ninja noise north novel nurse nutmeg nugget nib nylon",
+O:"owl oven origami onion olive otter ostrich octopus orbit orchard orchid organ outlet oval overcoat oar oasis oat oboe ocean office oil omelette opera",
+P:"pig pen pencil piano pear potato pepper plate pineapple pizza pocket pond poster pumpkin puppet puzzle paddle palace palm panda paper parachute parrot pasta",
+Q:"queen quilt quill quiche quiver quartz quarter quail quokka quake queue quiz quarry quicksand quarterback quicksilver question quota quorum quince quotation squash squirrel squid",
+R:"rat ring rope reindeer rabbit rose road river robot rug raft rainbow razor reed reef ribbon rice ridge rifle rim roof rooster ruler rust",
+S:"sun star snake sock spoon ship shoe sword sand salt saw scarf school scissors screen seed shell shield shirt shovel silver skate skull sky",
+T:"tree tiger train table tape tent tooth towel tower toy tractor trail trap treasure triangle trophy truck trumpet trunk tub tambourine turtle twig tyre",
+U:"umbrella uncle unicorn uniform urchin ukulele umpire unicycle urn udder unzip upstairs utensil udon ufo usher universe ultrasound up urban unibrow upside uranium utility",
+V:"van vase vinegar volcano vest vine vulture velvet village violet visa vitamin voice volume voucher valve vampire vault vegetable vehicle vent verse vessel video",
+W:"water watch wall wolf window wheel whale wig windmill wing wire wizard wood worm waffle wand warehouse warrior wasp waterfall wave weather weld whistle",
+X:"xylophone xray xenon xerox xmas xbox xylem xylitol zebra yacht yogurt wagon tunnel suitcase rocket pillow orange mirror ladder kettle jacket indigo violin wallet"
+};
+</script>
+<script>
+/* ---- trace: modes, scramble, settings, persistence ---- */
+(function(){
+var $=function(id){return document.getElementById(id)};
+var SAVE=TR.load();
+var MODE=SAVE.mode||"solve";
+var BESTS=SAVE.bests||{};
+var WORDS=SAVE.words||null;
+var SCR="";
+if(SAVE.M)for(var a in SAVE.M)M[a]=SAVE.M[a];
+if(SAVE.B)for(var b in SAVE.B)B[b]=SAVE.B[b];
+if(SAVE.scheme){ST.e=(SAVE.scheme.e&&!TR.checkScheme(SAVE.scheme.e))?SAVE.scheme.e.toUpperCase():"";ST.c=(SAVE.scheme.c&&!TR.checkScheme(SAVE.scheme.c))?SAVE.scheme.c.toUpperCase():""}
+function persist(){
+  TR.save({mode:MODE,M:{e:M.e,c:M.c},B:{e:B.e,c:B.c},scheme:{e:ST.e,c:ST.c},words:WORDS,bests:BESTS});
+}
+window.TRACE={get mode(){return MODE},get words(){return WORDS},get scramble(){return SCR},persist:persist,get bests(){return BESTS}};
+
+/* ---------- step 1: mode selector + settings link ---------- */
+var s1old=window.s1;
+window.s1=function(){
+  s1old();
+  var h=document.querySelector("#app>h2");
+  if(!h)return;
+  var wrap=document.createElement("div");
+  wrap.className="seg";
+  wrap.innerHTML=[["solve","Solve"],["memo","Memo"],["trace","Trace"]].map(function(m){
+    return '<button data-mode="'+m[0]+'" class="'+(MODE===m[0]?"on":"")+'">'+m[1]+"</button>"}).join("");
+  h.insertAdjacentHTML("afterend",'<div class="mut" id="modenote"></div>');
+  h.parentNode.insertBefore(wrap,h.nextSibling);
+  var note=$("modenote");
+  note.textContent={solve:"Timed memo and execution, then mark it solved or DNF.",memo:"Time the memorisation only.",trace:"Type your memo and have it checked against the cube."}[MODE];
+  wrap.onclick=function(e){
+    var m=e.target.dataset&&e.target.dataset.mode;
+    if(!m||m===MODE)return;
+    MODE=m;persist();window.s1();
+  };
+  var btn=document.createElement("button");
+  btn.className="sec";btn.textContent="Settings";
+  btn.onclick=openPanel;
+  var next=$("next");
+  if(next)next.parentNode.insertBefore(btn,next.nextSibling);
+};
+
+/* ---------- step 2: scramble strip ---------- */
+var s2old=window.s2;
+window.s2=function(){
+  s2old();
+  var h=document.querySelector("#app>h2");
+  if(!h)return;
+  var box=document.createElement("div");
+  box.className="card scr";
+  box.innerHTML='<b>Scramble</b><span class="tok" id="scrtok">'+(SCR||"Tap the colours below, or generate a scramble to fill the net.")+'</span>'+
+    '<div class="row"><button class="sec" id="scrnew">New scramble</button><button class="sec" id="scrpaste">Paste</button>'+
+    '<button class="sec" id="scrcopy">Copy</button></div>'+
+    '<div id="scrpin" style="display:none"><input id="scrin" placeholder="R U R\' U\' F2 …" autocomplete="off" autocapitalize="characters" spellcheck="false">'+
+    '<div class="row"><button class="sec" id="scrapply">Fill the net</button><span class="err" id="screrr"></span></div></div>';
+  h.parentNode.insertBefore(box,h.nextSibling);
+  var tok=$("scrtok");
+  function fill(txt){
+    var p=TR.parseScramble(txt);
+    if(!p.moves.length||p.bad.length){$("screrr").textContent="Can't read: "+p.bad.join(" ");return}
+    st=TR.applyScramble(TR.solved(),p.moves);
+    SCR=p.moves.map(function(m){return m.tok}).join(" ");
+    tok.textContent=SCR;paint();persist();
+  }
+  window.TRACE.newScramble=fill;
+  $("scrnew").onclick=function(){fill(TR.randomScramble(20))};
+  $("scrpaste").onclick=function(){var pin=$("scrpin");pin.style.display=pin.style.display==="none"?"block":"none";if(pin.style.display==="block")$("scrin").focus()};
+  $("scrapply").onclick=function(){$("screrr").textContent="";fill($("scrin").value)};
+  $("scrcopy").onclick=function(){
+    var t=SCR;if(!t)return;
+    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(function(){$("scrcopy").textContent="Copied"});
+  };
+};
+
+/* ---------- settings panel ---------- */
+var panel=null;
+function openPanel(){
+  if(!panel){
+    panel=document.createElement("div");
+    panel.className="panel";
+    panel.innerHTML='<div class="sheet"><button class="sec close" id="pclose">Close</button>'+
+      '<h3>Letter scheme</h3>'+
+      '<div class="hint">24 letters per set, in Speffz order. Leave a box empty to use Speffz.</div>'+
+      '<input class="sch" id="schE" maxlength="24" placeholder="'+TR.SPEFFZ+'" spellcheck="false" autocapitalize="characters">'+
+      '<div class="hint" id="schEmsg"></div>'+
+      '<input class="sch" id="schC" maxlength="24" placeholder="'+TR.SPEFFZ+'" spellcheck="false" autocapitalize="characters">'+
+      '<div class="hint" id="schCmsg"></div>'+
+      '<h3>Letter-pair words</h3>'+
+      '<div class="hint">One word per pair. Pick the first letter, then edit its row. Rows A to W keep the letter where they can; Q, U and X fall back to a plain word.</div>'+
+      '<div class="wsel" id="wsel"></div><div class="wrow" id="wrow"></div>'+
+      '<div class="row" style="display:flex;gap:7px;margin-top:14px"><button class="sec" id="wsave">Save words</button>'+
+      '<button class="sec" id="wreset">Reset to the starter list</button></div>'+
+      '<div class="hint" id="wmsg"></div></div>';
+    document.body.appendChild(panel);
+    $("pclose").onclick=function(){panel.classList.remove("on")};
+    panel.onclick=function(e){if(e.target===panel)panel.classList.remove("on")};
+    ["schE","schC"].forEach(function(id){
+      $(id).oninput=function(){
+        var k=id==="schE"?"e":"c",v=$(id).value.toUpperCase().replace(/[^A-Z]/g,"");
+        if(!v){ST[k]="";$(id+"msg").textContent="";$(id+"msg").className="hint";persist();window.s1();renderLetters();return}
+        var err=TR.checkScheme(v);
+        $(id+"msg").textContent=err||"Saved.";$(id+"msg").className="hint"+(err?" bad":"");
+        if(err)return;
+        ST[k]=v;persist();window.s1();renderLetters();
+      };
+    });
+    $("wsave").onclick=saveWords;
+    wireGrid();
+    $("wreset").onclick=function(){WORDS=null;persist();wInit();buildGrid();$("wmsg").textContent="Back to the starter list."};
+  }
+  $("schE").value=ST.e||"";$("schC").value=ST.c||"";
+  $("schEmsg").textContent="";$("schCmsg").textContent="";
+  wInit();buildGrid();
+  panel.classList.add("on");
+}
+function wordAt(pair){
+  if(WORDS&&WORDS[pair]!=null)return WORDS[pair];
+  if(typeof WDATA!=="undefined"&&WDATA[pair[0]]){var row=WDATA[pair[0]].split(" ");return row[TR.SPEFFZ.indexOf(pair[1])]||""}
+  return "";
+}
+var W={},WROW="A";
+function wInit(){
+  W={};var L2=TR.SPEFFZ;
+  for(var r=0;r<24;r++)for(var c=0;c<24;c++){var pr=L2[r]+L2[c];W[pr]=wordAt(pr)}
+}
+function buildGrid(){
+  var L2=TR.SPEFFZ;
+  var sel=$("wsel");
+  if(sel)sel.innerHTML=L2.split("").map(function(x){return '<button data-row="'+x+'" class="'+(x===WROW?"on":"")+'">'+x+"</button>"}).join("");
+  var g=$("wrow");if(!g)return;
+  var h="";
+  for(var c=0;c<24;c++){var pr=WROW+L2[c];
+    h+='<label class="wc"><b>'+pr+'</b><input data-p="'+pr+'" value="'+(W[pr]||"")+'" spellcheck="false"></label>'}
+  g.innerHTML=h;
+}
+function wireGrid(){
+  var sel=$("wsel"),g=$("wrow");
+  if(sel)sel.onclick=function(e){var r=e.target.dataset&&e.target.dataset.row;if(!r||r===WROW)return;WROW=r;buildGrid()};
+  if(g)g.oninput=function(e){if(e.target.dataset.p){W[e.target.dataset.p]=e.target.value.trim();$("wmsg").textContent="Unsaved changes."}};
+}
+function saveWords(){
+  WORDS={};for(var k in W)WORDS[k]=W[k];
+  persist();$("wmsg").textContent="Saved in this browser.";
+}
+
+/* ---------- landing letter tables follow the scheme ---------- */
+function renderLetters(){
+  var grids=document.querySelectorAll(".letters .lgrid");
+  if(grids.length!==2)return;
+  var sets=[{k:"e",N:EN},{k:"c",N:CN}];
+  sets.forEach(function(s,i){
+    var N=s.N,h="";
+    for(var j=0;j<24;j++)h+="<i><b>"+TR.LET(s.k,j)+"</b><span>"+N[j]+"</span></i>";
+    grids[i].innerHTML=h;
+  });
+}
+window.TRACE.renderLetters=renderLetters;
+renderLetters();
+persist();
+window.s1();
+})();
+
+/* ---- trace: step 3 in three modes ---- */
+(function(){
+var $=function(id){return document.getElementById(id)};
+var T=window.TRACE;
+var tmr={phase:0,memo:0,exec:0,t0:0,iv:null};
+function fmt(ms){
+  if(ms==null)return "—";
+  var s=ms/1000,m=Math.floor(s/60),r=s-m*60;
+  return m+":"+(r<10?"0":"")+r.toFixed(2);
+}
+function clockNow(){return performance.now()}
+function stopTick(){if(tmr.iv){clearInterval(tmr.iv);tmr.iv=null}}
+function tick(){
+  var el=tmr.phase===1?$("tm"):tmr.phase===3?$("te"):null;
+  if(!el)return;
+  el.textContent=fmt((tmr.phase===1?tmr.memo:tmr.exec)+(clockNow()-tmr.t0));
+  el.parentNode.classList.add("live");
+}
+function toggle(){
+  if(tmr.phase===0){tmr.phase=1;tmr.memo=0;tmr.t0=clockNow()}
+  else if(tmr.phase===1){tmr.memo+=clockNow()-tmr.t0;tmr.phase=2;stopTick()}
+  else if(tmr.phase===2){tmr.phase=3;tmr.exec=0;tmr.t0=clockNow()}
+  else if(tmr.phase===3){tmr.exec+=clockNow()-tmr.t0;tmr.phase=4;stopTick()}
+  else return;
+  if(tmr.phase===1||tmr.phase===3)tmr.iv=setInterval(tick,37);
+  draw();
+}
+function draw(){
+  var b=$("tbtn");if(!b)return;
+  b.textContent=["Start memo","Stop memo","Start execution","Stop execution","Done"][tmr.phase];
+  if(tmr.phase===0)b.textContent="Start memo";
+  var m=$("tm"),e=$("te");
+  if(m){m.textContent=fmt(tmr.memo+(tmr.phase===1?clockNow()-tmr.t0:0));m.parentNode.classList.toggle("live",tmr.phase===1)}
+  if(e){e.textContent=fmt(tmr.exec+(tmr.phase===3?clockNow()-tmr.t0:0));e.parentNode.classList.toggle("live",tmr.phase===3)}
+  ["solved","dnf"].forEach(function(id){var x=$(id);if(x)x.style.display=tmr.phase>=4?"inline-block":"none"});
+  if(b)b.style.display=tmr.phase>=4?"none":"inline-block";
+}
+function best(kind,ms){
+  var b=T.bests,bm=b[kind]||{};
+  if(bm.value==null||ms<bm.value){b[kind]={value:ms};T.persist();return true}
+  return false;
+}
+function bestLine(kind,label){
+  var b=T.bests[kind];
+  return b&&b.value!=null?"Best "+label+" "+fmt(b.value):"No best yet for "+label;
+}
+
+/* the letters card, same shape as before, scheme-aware */
+function memoCard(k,r){
+  var N=k==="e"?EN:CN,label=k==="e"?"Edges":"Corners",h="";
+  h+='<div class="card"><b>'+label+'</b> <span class="mut">'+M[k]+" · buffer "+N[B[k]]+"</span>";
+  if(r.err)h+='<div class="err">'+r.err+"</div>";
+  else{
+    var m=r.memo;
+    h+='<div class="pairs">'+(m?m.match(/.{1,2}/g).map(function(p,i){return '<span class="pair" style="--i:'+i+'">'+p+"</span>"}).join(""):'<span class="mut">Solved, no letters needed</span>')+"</div>";
+    if(m.length%2)h+='<div class="warn">Odd count: parity. Do the parity algorithm between the edges and the corners.</div>';
+    h+='<details><summary class="mut">Show where each sticker belongs</summary><div class="mut">'+
+      r.tgt.map(function(t,i){return N[i]+" ("+TR.LET(k,i)+") → "+N[t]+" ("+TR.LET(k,t)+")"}).join("<br>")+"</div></details>";
+  }
+  return h+"</div>";
+}
+
+function memoHTML(){
+  var r={e:analyse("e",st),c:analyse("c",st)},h="";
+  for(var i=0;i<2;i++){var k=i?"c":"e";h+=memoCard(k,r[k])}
+  var pe=r.e.err?null:permOdd("e",r.e.tgt),pc=r.c.err?null:permOdd("c",r.c.tgt);
+  if(pe!=null&&pc!=null&&pe!==pc)h+='<div class="card err">Edge and corner parity disagree, so some sticker is probably wrong. Recheck the net.</div>';
+  return h;
+}
+
+function traceOut(k){
+  var el=$("out-"+k),inp=$("tin-"+k);
+  if(!el||!inp)return;
+  var v=inp.value.toUpperCase().replace(/[^A-Z]/g,""),N=k==="e"?EN:CN;
+  var r=TR.memoCheck(k,st,B[k],v);
+  inp.classList.remove("bad","good");
+  if(!v.length){el.innerHTML='<div class="line"><span class="v mut">'+r.total+' pieces need solving.</span></div>';return}
+  if(r.err){el.innerHTML='<div class="err">'+r.err+"</div>";return}
+  var h="";
+  if(r.unknown.length)h+='<div class="line"><span class="k">Unknown</span><span class="v">'+r.unknown.join(" ")+" is not in your scheme.</span></div>";
+  if(r.ok){
+    inp.classList.add("good");
+    h+='<div class="ok">Checks out. '+r.applied+" letters"+(r.flipped.length?", and the pieces below are placed but turned.":", every piece lands solved.")+"</div>";
+    if(r.applied%2)h+='<div class="warn">Odd count: parity. Do the parity algorithm between the edges and the corners.</div>';
+  }else{
+    inp.classList.add("bad");
+    if(r.first){
+      h+='<div class="line"><span class="k">Breaks at</span><span class="v">letter '+r.first.at+": <em>"+r.first.ch+"</em> ("+r.first.sticker+"). From there the next target is "+r.first.expect+", or the first letter of a piece that still needs solving.</span></div>";
+    }
+    if(r.early)h+='<div class="line"><span class="k">Too long</span><span class="v">everything is placed after letter '+r.early.at+", so the rest of the memo has nothing left to solve.</span></div>";
+    if(r.unsolved.length)h+='<div class="line"><span class="k">Unsolved</span><span class="v">'+r.unsolved.map(function(i){return N[i]+" ("+TR.LET(k,i)+")"}).join(", ")+"</span></div>";
+  }
+  h='<div class="line"><span class="k">Memo</span><span class="v mono">'+pairs(v)+"</span></div>"+h;
+  if(r.flipped.length&&!r.unsolved.length&&!r.first)h+='<div class="line"><span class="k">Flipped</span><span class="v">'+r.flipped.map(function(i){return N[i]+" ("+TR.LET(k,i)+")"}).join(", ")+" — in place but turned, so they need the "+(k==="e"?"flip":"twist")+" algorithm, not another letter.</span></div>";
+  el.innerHTML=h;
+}
+
+function pairs(s){return (s.match(/.{1,2}/g)||[]).join(" ")}
+
+function traceParity(){
+  var el=$("tpar");if(!el)return;
+  var ve=$("tin-e").value.toUpperCase().replace(/[^A-Z]/g,""),vc=$("tin-c").value.toUpperCase().replace(/[^A-Z]/g,"");
+  if(!ve||!vc){el.innerHTML="";return}
+  var re=TR.memoCheck("e",st,B.e,ve),rc=TR.memoCheck("c",st,B.c,vc);
+  if(!re.ok||!rc.ok){el.innerHTML='<div class="mut" style="margin-top:8px">Parity is compared once both memos check out.</div>';return}
+  var oe=re.applied%2,oc=rc.applied%2;
+  if(oe!==oc)el.innerHTML='<div class="card err">These two memos disagree on parity: '+re.applied+" edge letters is "+(oe?"odd":"even")+" and "+rc.applied+" corner letters is "+(oc?"odd":"even")+". On a legal cube both sets are always odd or both even.</div>";
+  else el.innerHTML='<div class="mut" style="margin-top:8px">Parity agrees: both sets are '+(oe?"odd":"even")+".</div>";
+}
+
+function traceCard(k){
+  var N=k==="e"?EN:CN;
+  return '<div class="card"><b>'+(k==="e"?"Edges":"Corners")+'</b> <span class="mut">'+M[k]+" · buffer "+N[B[k]]+"</span>"+
+    '<input class="memo-in" id="tin-'+k+'" placeholder="type your '+(k==="e"?"edge":"corner")+' memo" autocomplete="off" autocapitalize="characters" spellcheck="false" inputmode="text">'+
+    '<div class="chk" id="out-'+k+'"></div></div>';
+}
+
+var s3new=function(){
+  var c=counts(),bad=Object.keys(c).filter(function(k){return c[k]!==9}),h='<h2>3. Your letters</h2>';
+  if(T.scramble)h+='<div class="sub" style="margin:-4px 0 12px">'+T.scramble+"</div>";
+  if(bad.length){
+    h+='<div class="card err">Each colour must appear 9 times. Recheck: '+bad.join(", ")+".</div>";
+  }else if(T.mode==="trace"){
+    h+=traceCard("e")+traceCard("c");
+    var pe=analyse("e",st),pc=analyse("c",st);
+    if(!pe.err&&!pc.err&&permOdd("e",pe.tgt)!==permOdd("c",pc.tgt))h+='<div class="card err">Edge and corner parity disagree on this cube, so some sticker is probably wrong. Recheck the net.</div>';
+    h+='<div id="tpar"></div>';
+    h+='<div class="mut" style="margin-top:10px">Letters are checked against the cube you entered, so any cycle break or order works. <a href="#" id="showans">Show a working memo</a></div><div id="ans"></div>';
+  }else if(T.mode==="memo"){
+    h+='<div class="card"><b>Memo</b> <span class="mut">time the memorisation only</span>'+
+      '<div class="clock"><div><b id="tm">0:00.00</b><span>Memo</span></div></div>'+
+      '<button class="sec" id="tbtn">Start memo</button>'+
+      '<div class="best" id="bestline"></div></div><div id="reveal"></div>';
+  }else{
+    h+='<div class="card"><b>Solve</b> <span class="mut">memo, then execution</span>'+
+      '<div class="clock"><div><b id="tm">0:00.00</b><span>Memo</span></div><div><b id="te">—</b><span>Execution</span></div></div>'+
+      '<button class="sec" id="tbtn">Start memo</button><button class="sec" id="solved">Solved</button><button class="sec" id="dnf">DNF</button>'+
+      '<div class="best" id="bestline"></div></div><div id="reveal"></div>';
+  }
+  h+='<button class="sec" id="edit">Edit colours</button><button class="sec" id="meth">Change methods</button>';
+  app.innerHTML=h;
+  $("edit").onclick=function(){step=2;window.s2()};
+  $("meth").onclick=function(){step=1;window.s1()};
+  if(!bad.length){
+    if(T.mode==="trace"){
+      ["e","c"].forEach(function(k){
+        var inp=$("tin-"+k);
+        inp.oninput=function(){traceOut(k);traceParity()};
+        inp.onblur=function(){var v=inp.value.toUpperCase().replace(/[^A-Z]/g,"");if(v)inp.value=pairs(v);traceOut(k);traceParity()};
+        traceOut(k);
+      });traceParity();
+      $("showans").onclick=function(e){
+        e.preventDefault();
+        var r={e:analyse("e",st),c:analyse("c",st)};
+        $("ans").innerHTML=memoCard("e",r.e)+memoCard("c",r.c);
+      };
+    }else{
+      var bm=T.bests.memo&&T.bests.memo.value!=null,be=T.bests.exec&&T.bests.exec.value!=null;
+      $("bestline").textContent=(!bm&&(T.mode!=="solve"||!be))?"No best yet":bestLine("memo","memo")+(T.mode==="solve"?" · "+bestLine("exec","execution"):"");
+      $("tbtn").onclick=toggle;
+      if($("solved"))$("solved").onclick=function(){
+        var pb=best(T.mode==="solve"?"exec":"memo",T.mode==="solve"?tmr.exec:tmr.memo);
+        best("memo",tmr.memo);
+        var bm=T.bests.memo&&T.bests.memo.value!=null,be=T.bests.exec&&T.bests.exec.value!=null;
+      $("bestline").textContent=(!bm&&(T.mode!=="solve"||!be))?"No best yet":bestLine("memo","memo")+(T.mode==="solve"?" · "+bestLine("exec","execution"):"");
+        $("reveal").innerHTML=memoHTML();
+        tmr.phase=5;draw();
+        if(pb)$("bestline").textContent="New best. "+$("bestline").textContent;
+      };
+      if($("dnf"))$("dnf").onclick=function(){
+        $("reveal").innerHTML=memoHTML()+'<div class="mut">Marked DNF, so no best was saved.</div>';
+        tmr.phase=5;draw();
+      };
+      draw();
+    }
+  }
+};
+window.s3=function(){
+  var prev=step;
+  s3new();
+  if(typeof dots==="function")dots(3);
+  var tool=document.getElementById("tool");
+  if(tool){tool.scrollIntoView({block:"start"});tool.classList.add("booted")}
+};
+
+/* space to start and stop, N for a new scramble */
+document.addEventListener("keydown",function(e){
+  var t=e.target.tagName;
+  if(t==="INPUT"||t==="TEXTAREA"||t==="SELECT")return;
+  if(e.code==="Space"){
+    if(step===3&&T.mode!=="trace"&&(tmr.phase<4||tmr.phase===4)){e.preventDefault();toggle()}
+    return;
+  }
+  if(e.key==="n"||e.key==="N"){
+    if(step===2&&T.newScramble){e.preventDefault();T.newScramble(TR.randomScramble(20))}
+  }
+});
+})();
 </script>
 <script>
 (function(){
