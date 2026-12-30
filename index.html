@@ -77,7 +77,18 @@ button.sec:hover{color:var(--fg);border-color:var(--mut)}
 .wtile .ww:hover{border-bottom-color:var(--hair)}
 .wtile .ww.last{color:var(--mut);cursor:default;border-bottom-color:transparent}
 .wtile .ww input{font:500 12px/1.2 "Inter",system-ui,-apple-system,sans-serif;width:88px;padding:1px 3px;border:1px solid var(--focus);border-radius:4px;background-color:var(--card);color:var(--fg);text-align:center;outline:none}
-@media(max-width:560px){.wtiles{grid-template-columns:repeat(3,1fr);gap:7px}.wtile{padding:9px 6px 8px}.wtile b{font-size:15px}.wtile .ww{font-size:11px}.wtile .ww input{width:74px;font-size:11px}}
+.wtile .ww.empty{color:var(--mut);border-bottom-color:var(--hair);padding:1px 6px;min-width:58px}
+.wdim{position:fixed;inset:0;z-index:74;background-color:rgba(0,0,0,.38)}
+:root[data-theme="dark"] .wdim{background-color:rgba(0,0,0,.6)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .wdim{background-color:rgba(0,0,0,.6)}}
+.wsheet{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:600px;z-index:75;background-color:var(--bg);border:1px solid var(--hair);border-bottom:0;border-radius:16px 16px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));box-shadow:0 -12px 34px rgba(0,0,0,.28)}
+.wsheet .wphead{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.wsheet .wphead b{font:700 15px/1 "JetBrains Mono",ui-monospace,monospace;letter-spacing:.08em}
+.wsheet .wphead span{font:500 10.5px/1 "JetBrains Mono",monospace;color:var(--mut);letter-spacing:.04em}
+.wsheet input{font:500 15px/1.2 "Inter",system-ui,-apple-system,sans-serif;width:100%;box-sizing:border-box;padding:11px 12px;margin-top:10px;border:1px solid var(--focus);border-radius:9px;background-color:var(--card);color:var(--fg);text-align:center;outline:none}
+.wsheet .wbtns{display:flex;gap:8px;margin-top:10px}
+.wsheet .wbtns button{flex:1;width:auto;margin:0;padding:12px 0;font:600 13px/1 "Inter",system-ui,-apple-system,sans-serif;border-radius:9px;background-color:transparent;color:var(--fg);border:1px solid var(--hair)}
+.wsheet .wbtns button.wok{background-color:var(--btn);color:var(--btnfg);border-color:var(--btn)}
 .warn{color:var(--warn);background-color:var(--warnbg);border:1px solid var(--warnbd);border-left:2px solid var(--warn);border-radius:8px;padding:10px 12px;margin-top:12px;font-size:13.5px;line-height:1.5}
 .err{color:var(--err);font-size:13.5px;line-height:1.5;margin-top:8px}
 .card.err{background-color:var(--errbg);border-color:var(--errbd);border-left:2px solid var(--err);border-radius:8px;padding:12px 14px;margin:12px 0}
@@ -702,32 +713,35 @@ return {turn:turn,flat:flat,unflat:unflat,parseScramble:parseScramble,solved:sol
   isHome:isHome,cellOf:cellOf,homeOf:homeOf,shoot:shoot,cellsOfPiece:cellsOfPiece,EDGE_PIECES:EDGE_PIECES,CORNER_PIECES:CORNER_PIECES,SPEFFZ:SPEFFZ}
 })();
 
-/* starter letter-pair words, row = first letter, column = second, Speffz order A..X */
+/* Letter-pair words: one word per ordered pair. Row = first letter, column = second letter,
+   columns in A..X order, and every word contains both letters of its pair (checked over all
+   576 pairs). Pairs of a letter with itself never appear in a memo; those cells hold a word
+   with the letter twice where one exists. */
 var WDATA={
-A:"apple axe arrow ant angel apron anchor alley arm acorn ash album amber atlas attic awning almond artist anvil atom alarm arcade avenue ashtray",
-B:"bear boat bell bone bird bridge button basket bottle brush bread brick bucket balloon bench banana blade broom badge barrel beacon beetle blanket buckle",
-C:"cat cup car clock cloud chair candle camera carrot castle coin comb crown cradle cactus cabin carpet cherry chain cliff coral crane crate clown",
-D:"dog door duck drum dice desk dish doll dragon dress drill dart diamond dune domino dagger dolphin donut dome drain daisy diver drawer dust",
-E:"egg eagle earring envelope engine elbow elephant ember eraser easel echo eclipse edge eel elevator elf emerald eggplant espresso exit eyebrow exam eclair essay",
-F:"fish fork flag frog feather fence fire flute farm fox fan frame finger field forest fossil funnel fountain fridge flame frost fiddle fabric falcon",
-G:"goat gate glass ghost guitar garden gold glove grape giraffe gun gift globe goose grass grater gecko gong gauge garage ginger gnome glacier granola",
-H:"hat horse house hand hammer heart honey hook hill harp helmet hive hedge heron hinge hammock helicopter harbor hazel hose hurdle hazelnut hunter hydrant",
-I:"igloo ice insect ink iron island ivory iris ivy inbox index inlet iceberg icicle idol iguana impala infant ingot inkwell inn invoice icebox inch",
-J:"jar jug jasmine jam jet jewel jigsaw jungle jelly juice jockey jaguar jellyfish journal jumper junk judge javelin jellybean jogger jester jewelry joystick jumbo",
-K:"kite key king knife kaleidoscope kitten koala knot kangaroo kayak kennel kernel kilt kimono kitchen kiwi knee knight kazoo ketchup keyboard kidney kilo kicker",
-L:"lamp leaf lion lock lighthouse lake lemon letter lizard log light label lace lantern laser lawn lawyer leash lens lever library lily limo lipstick",
-M:"moon map mouse milk mop mask magnet monkey marmalade mushroom mug mail mitten mango marble market meadow medal melon metal microscope microwave motor mountain",
-N:"net nail nose nest needle note nut napkin nap noodle necklace nectar nettle newspaper night ninja noise north novel nurse nutmeg nugget nib nylon",
-O:"owl oven origami onion olive otter ostrich octopus orbit orchard orchid organ outlet oval overcoat oar oasis oat oboe ocean office oil omelette opera",
-P:"pig pen pencil piano pear potato pepper plate pineapple pizza pocket pond poster pumpkin puppet puzzle paddle palace palm panda paper parachute parrot pasta",
-Q:"queen quilt quill quiche quiver quartz quarter quail quokka quake queue quiz quarry quicksand quarterback quicksilver question quota quorum quince quotation squash squirrel squid",
-R:"rat ring rope reindeer rabbit rose road river robot rug raft rainbow razor reed reef ribbon rice ridge rifle rim roof rooster ruler rust",
-S:"sun star snake sock spoon ship shoe sword sand salt saw scarf school scissors screen seed shell shield shirt shovel silver skate skull sky",
-T:"tree tiger train table tape tent tooth towel tower toy tractor trail trap treasure triangle trophy truck trumpet trunk tub tambourine turtle twig tyre",
-U:"umbrella uncle unicorn uniform urchin ukulele umpire unicycle urn udder unzip upstairs utensil udon ufo usher universe ultrasound up urban unibrow upside uranium utility",
-V:"van vase vinegar volcano vest vine vulture velvet village violet visa vitamin voice volume voucher valve vampire vault vegetable vehicle vent verse vessel video",
-W:"water watch wall wolf window wheel whale wig windmill wing wire wizard wood worm waffle wand warehouse warrior wasp waterfall wave weather weld whistle",
-X:"xylophone xray xenon xerox xmas xbox xylem xylitol zebra yacht yogurt wagon tunnel suitcase rocket pillow orange mirror ladder kettle jacket indigo violin wallet"
+A:"anaconda abacus anchor adder angel alfalfa alligator ash alien jacket kayak alarm almond ant acorn apple aquarium arrow ashtray atlas autumn avocado awl axe",
+B:"banana bubble backpack bed bell beef bag beach bird jellybean book ball bomb bean boat bumper barbeque bear bus bat bucket beaver bow box",
+C:"camel crab cactus card cello calf cage chair coin juice cake clock camera candle coat cap quince crown cushion cat cube cave cow cortex",
+D:"dart badger dice doodle desk dwarf dog dish diamond jade deck doll drum dune dolphin diaper squad door dress donut dough dove dowel index",
+E:"eagle elbow echo edge eel elf egg sheep engine jeep key leaf ember nest envelope pepper squeeze eraser easel tablet lettuce velvet newt exit",
+F:"fan football face food fence fluff frog fish fig jellyfish fork flag farm fawn fox flipper quiff fire fossil foot fruit fever firework flax",
+G:"garlic goblin cigar gold gecko gift goggles ghost giraffe jogger keg glass game gun goat grape quagmire grass goose gate gum glove gown oxygen",
+H:"hat hamburger cheetah hand hen hoof hedgehog hairbrush hive hijab hook hill hammer honey horse harp cheque hair house heart hut shovel wheel hexagon",
+I:"island ibex ice idol iceberg fin igloo ship icicle jigsaw kite milk impala ink iron pit squid rib insect tiger suit ivy wig six",
+J:"jar jumbo jockey judo jet fjord jaguar jackhammer jingle hajj junk jelly jam jungle journal jumpsuit jacquard jersey jasmine jujitsu jug javelin jewel jukebox",
+K:"koala kebab ketchup kid kettle knife king shark kiwi jackknife kiosk kilt monkey knee kilo pickle quokka rock skate kitten ukulele kvass wok kickbox",
+L:"lamp lobster locket ladder leg loaf log lighthouse lion jumble lock lollipop helmet lantern lotion pillow liquor laser lens lute lunch lever lawn latex",
+M:"map mailbox mic medal melon film mug mushroom mint major mask mole mammoth magnet mop camp mosque mirror moss mitten mummy movie mower mixer",
+N:"nail nib neck needle neon muffin ring henna ninja jeans pink noodle moon onion nose napkin quinoa nurse snake nut tunnel oven snow oxen",
+O:"oasis oboe octopus odour ocean office ogre hotel oil object pocket olive omelette salmon opera opal quota orbit socks ostrich toucan video bowl ox",
+P:"panda pebble pencil paddle pearl puff pig peach pin pajamas park plank pumpkin penguin popcorn puppy plaque parrot pasta potato peanut pavement paw pixel",
+Q:"quail squab clique quid queen quaff squiggle quiche quill jacquerie quack quilt qualm banquet quote quip quorum quarry squash quiet queue quiver squawk quixotic",
+R:"rabbit robot rice road rose rifle rug rhino radio jumper rake ruler ram rain rope raspberry squire carrot screw rat ruby river wire crux",
+S:"saw sub scarf seed shelf sofa sugar shoe sink joggers skull sled smile snail soap spoon square star scissors statue sun stove swan axis",
+T:"table tub truck toad tent feather twig tooth tie jujutsu ticket towel tomato train toast tap quart tractor trousers tattoo turtle vet tower taxi",
+U:"umbrella bug cup mud suede flute glue brush biscuit jump chunk plug plum uncle cloud pump unique purse mouse button cucumber vulture walnut tuxedo",
+V:"van vibe voice voodoo vest flavour gravel haven violet jive viking violin vampire vine volcano viper quaver vapour vase vault virus valve wolverine vortex",
+W:"wave web witch window wheat waffle wagon whale windmill jaw wick wallet worm wand wolf wasp qwerty water whistle watch curfew view wheelbarrow wax",
+X:"sax boxer coccyx dioxide hex prefix boxing hoax sixty jinx textbook xylem xmas xenon xylophone pillbox exchequer xray sphinx textile exhaust vertex waxwork xerox"
 };
 </script>
 <script>
@@ -748,7 +762,15 @@ function persist(){
 }
 window.TRACE={get mode(){return MODE},get words(){return WORDS},get scramble(){return SCR},persist:persist,get bests(){return BESTS}};
 window.TRACE.wordAt=wordAt;
-window.TRACE.setWord=function(pair,v){WORDS=WORDS||{};WORDS[pair]=v;persist()};
+window.TRACE.starterWord=starterWord;
+window.TRACE.hasWord=function(pair){return !!(WORDS&&Object.prototype.hasOwnProperty.call(WORDS,pair)&&WORDS[pair])};
+/* an empty value clears the override, so the pair falls back to the starter word */
+window.TRACE.setWord=function(pair,v){
+  WORDS=WORDS||{};
+  v=(v==null?"":String(v)).trim();
+  if(!v)delete WORDS[pair];else WORDS[pair]=v;
+  persist();
+};
 window.TRACE.scope=SCOPE;
 window.TRACE.setScope=function(sc){
   SCOPE=(sc==="e"||sc==="c")?sc:"both";
@@ -844,7 +866,7 @@ function openPanel(){
       '<input class="sch" id="schC" maxlength="24" placeholder="'+TR.SPEFFZ+'" spellcheck="false" autocapitalize="characters">'+
       '<div class="hint" id="schCmsg"></div>'+
       '<h3>Letter-pair words</h3>'+
-      '<div class="hint">One word per pair. Pick the first letter, then edit its row. Rows A to W keep the letter where they can; Q, U and X fall back to a plain word.</div>'+
+      '<div class="hint">One word per pair. Pick the first letter, then edit its row. Every word holds both letters of its pair.</div>'+
       '<div class="wsel" id="wsel"></div><div class="wrow" id="wrow"></div>'+
       '<div class="row" style="display:flex;gap:7px;margin-top:14px"><button class="sec" id="wsave">Save words</button>'+
       '<button class="sec" id="wreset">Reset to the starter list</button></div>'+
@@ -876,10 +898,15 @@ function openPanel(){
   wInit();buildGrid();
   panel.classList.add("on");
 }
-function wordAt(pair){
-  if(WORDS&&WORDS[pair]!=null)return WORDS[pair];
+/* the starter word for a pair: row = first letter, column = second letter in A..X order */
+function starterWord(pair){
   if(typeof WDATA!=="undefined"&&WDATA[pair[0]]){var row=WDATA[pair[0]].split(" ");return row[TR.SPEFFZ.indexOf(pair[1])]||""}
   return "";
+}
+/* a word the user set wins; a cleared one falls back to the starter word */
+function wordAt(pair){
+  if(WORDS&&Object.prototype.hasOwnProperty.call(WORDS,pair)&&WORDS[pair])return WORDS[pair];
+  return starterWord(pair);
 }
 var W={},WROW="A";
 function wInit(){
@@ -902,7 +929,8 @@ function wireGrid(){
   if(g)g.oninput=function(e){if(e.target.dataset.p){W[e.target.dataset.p]=e.target.value.trim();$("wmsg").textContent="Unsaved changes."}};
 }
 function saveWords(){
-  WORDS={};for(var k in W)WORDS[k]=W[k];
+  WORDS={};
+  for(var k in W){var v=(W[k]||"").trim();if(v&&v!==starterWord(k))WORDS[k]=v}
   persist();$("wmsg").textContent="Saved in this browser.";
 }
 
@@ -1044,7 +1072,11 @@ function wordsHTML(r){
     any=true;
     inner+='<div class="wset"><span class="wlabel">'+s.label+" · "+M[s.k]+'</span><div class="wtiles">'+
       x.memo.match(/.{1,2}/g).map(function(p){
-        var w=p.length<2?'<span class="ww last">last letter</span>':'<span class="ww" data-pair="'+p+'" title="Tap to change the word">'+esc(T.wordAt(p))+"</span>";
+        var w;
+        if(p.length<2)w='<span class="ww last">last letter</span>';
+        else{var v=T.wordAt(p);
+          w=v?'<span class="ww" data-pair="'+p+'" title="Tap to change the word">'+esc(v)+"</span>"
+             :'<span class="ww empty" data-pair="'+p+'" title="Tap to add a word">+ add word</span>'}
         return '<div class="wtile"><b>'+p+"</b>"+w+"</div>";
       }).join("")+"</div></div>";
   });
@@ -1063,29 +1095,67 @@ function memoHTML(){
   return h;
 }
 
-/* tap a word to change it; saved in this browser, same store as the settings grid */
+/* tap a word to change it; saved in this browser, same store as the settings grid.
+   The editor is a sheet over the page, so the layout never shifts under a finger; every
+   keystroke is kept (going back or leaving the page cannot lose an edit); and a cleared
+   word drops the override, so the pair falls back to its starter word instead of going blank. */
+var WPOP=null;
+function paintWord(pair){
+  var els=document.querySelectorAll('.ww[data-pair="'+pair+'"]');
+  for(var i=0;i<els.length;i++){
+    var el=els[i],v=T.wordAt(pair);
+    if(v){el.classList.remove("empty");el.textContent=v;el.setAttribute("title","Tap to change the word")}
+    else{el.classList.add("empty");el.textContent="+ add word";el.setAttribute("title","Tap to add a word")}
+  }
+}
+function closePop(){if(WPOP){WPOP.remove();WPOP=null}}
 function editWord(el){
-  if(!el.getAttribute("data-pair")||el.querySelector("input"))return;
-  var pair=el.getAttribute("data-pair"),before=el.textContent;
-  el.innerHTML='<input type="text" maxlength="24" spellcheck="false" value="'+esc(before)+'">';
-  var inp=el.querySelector("input");
-  inp.focus();inp.select();
-  var finish=function(save){
-    var v=inp.value.trim();
-    if(save)T.setWord(pair,v)
-    el.textContent=save?v:before;
+  if(el.querySelector("input"))return;
+  var pair=el.getAttribute("data-pair");
+  if(!pair)return;
+  closePop();
+  var had=T.hasWord(pair),before=T.wordAt(pair);
+  var dim=document.createElement("div");
+  dim.className="wdim";
+  var pop=document.createElement("div");
+  pop.className="wsheet";
+  pop.innerHTML='<div class="wphead"><b>'+pair+'</b><span>'+(had?"your word":"starter word")+'</span></div>'+
+    '<input type="text" maxlength="24" spellcheck="false" autocapitalize="none" placeholder="a word for '+pair+'">'+
+    '<div class="wbtns"><button class="wok" type="button">Save word</button><button class="wcancel" type="button">Cancel</button></div>';
+  dim.appendChild(pop);
+  document.body.appendChild(dim);
+  WPOP=dim;
+  var inp=pop.querySelector("input"),done=false;
+  inp.value=before;
+  inp.focus();
+  try{inp.setSelectionRange(0,before.length)}catch(e){}
+  var commit=function(){
+    if(done)return;done=true;
+    T.setWord(pair,inp.value.trim());
+    paintWord(pair);closePop();
   };
-  inp.onclick=function(e){e.stopPropagation()};
+  var cancel=function(){
+    if(done)return;done=true;
+    T.setWord(pair,had?before:null);
+    paintWord(pair);closePop();
+  };
+  inp.oninput=function(){T.setWord(pair,inp.value.trim())};
   inp.onkeydown=function(e){
-    if(e.key==="Enter"){e.preventDefault();inp.blur()}
-    else if(e.key==="Escape"){e.preventDefault();inp.onblur=null;finish(false)}
+    if(e.key==="Enter"){e.preventDefault();commit()}
+    else if(e.key==="Escape"){e.preventDefault();cancel()}
   };
-  inp.onblur=function(){finish(true)};
+  inp.onblur=function(){setTimeout(function(){if(WPOP===pop&&!pop.contains(document.activeElement))commit()},120)};
+  pop.querySelector(".wok").onclick=function(e){e.preventDefault();commit()};
+  pop.querySelector(".wcancel").onclick=function(e){e.preventDefault();cancel()};
+  /* tapping the dimmed page behind the sheet keeps the word and closes */
+  dim.onclick=function(e){if(e.target===dim)commit()};
 }
 document.addEventListener("click",function(e){
   var t=e.target,el=t&&t.closest?t.closest(".ww"):null;
-  if(el)editWord(el);
+  if(el&&!(WPOP&&WPOP.contains(t)))editWord(el);
 });
+window.addEventListener("scroll",closePop,{passive:true});
+window.addEventListener("resize",closePop);
 
 function traceOut(k){
   var el=$("out-"+k),inp=$("tin-"+k);
