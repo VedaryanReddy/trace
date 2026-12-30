@@ -374,28 +374,7 @@ let step=1,sel='W',M={e:'',c:''},B={e:0,c:0},st={};
 function reset(){FACES.split('').forEach(f=>{st[f]=Array(9).fill(null);st[f][4]=CEN[f]})}reset();
 const app=document.getElementById('app');
 
-function analyse(k,state){
-  const S=state||st,N=k=='e'?EN:CN,val=i=>C2F[S[N[i][0]][fl(N[i])]],tgt=[],ids=new Set();
-  for(let i=0;i<24;i++){
-    const idset=N.map((m,j)=>key(m)==key(N[i])?val(j):'').join('').split('').sort().join('');
-    const t=N.findIndex(m=>m[0]==val(i)&&key(m)==idset);
-    if(t<0)return{err:'Impossible '+(k=='e'?'edge':'corner')+' pieces. Recheck the colours.'};
-    tgt.push(t);ids.add(idset);
-  }
-  if(ids.size!=(k=='e'?12:8))return{err:'Duplicate '+(k=='e'?'edge':'corner')+' pieces. Recheck the colours.'};
-  const pc=i=>key(N[i]),b=B[k],out=[],seen=new Set([pc(b)]);
-  let cur=b;
-  while(true){const t=tgt[cur];if(t==b)break;out.push(t);seen.add(pc(t));cur=t}
-  for(let i=0;i<24;i++){
-    if(seen.has(pc(i))||tgt[i]==i)continue;
-    out.push(i);seen.add(pc(i));
-    if(pc(tgt[i])==pc(i)){const t=tgt[i];out.push(t);seen.add(pc(t));continue}
-    cur=i;
-    while(true){const t=tgt[cur];out.push(t);seen.add(pc(t));cur=t;if(cur==i)break}
-  }
-  return{memo:out.map(i=>L[i]).join(''),tgt};
-}
-
+/* the memo tracer lives in the trace module below, where the shot model is */
 function reps(k){const N=k=='e'?EN:CN,o=[],s=new Set();for(let i=0;i<24;i++){const q=key(N[i]);if(!s.has(q)){s.add(q);o.push(i)}}return o}
 function permOdd(k,tgt){
   const N=k=='e'?EN:CN,R=reps(k),ix={};R.forEach((p,i)=>ix[key(N[p])]=i);
@@ -573,47 +552,107 @@ function shoot(st,k,bName,tName){
   for(i=0;i<pb.length;i++){c=cellOf(pb[i]);st[c.f][c.i]=vb[i]}
   return st}
 
-/* ---- memo check: validate a typed memo as a cycle decomposition of the state ----
-   sigma(i) = the sticker whose colour belongs at i. A correct memo walks sigma from the
-   buffer, and may break into any piece that still needs work, in any order. */
+/* ---- memo: validate the pieces, then trace the letters by replaying the shots ----
+   A letter is the sticker the piece now in the buffer belongs on. When the buffer piece is
+   home the trace breaks into a piece that still needs work. The buffer piece's own stickers
+   are never letters: a cycle closes when the trace reaches one, and the card says the buffer
+   piece is left turned, so the solver finishes with the flip or twist algorithm. */
 function pieceOf(name){return key(name)}
 function pieceCells(k,pid){var N=(k==="e")?EN:CN,out=[];for(var i=0;i<24;i++)if(key(N[i])===pid)out.push(i);return out}
+function cloneState(st){var o={},f;for(f in st)o[f]=st[f].slice();return o}
+function stickerColour(st,n){var c=cellOf(n);return st[c.f][c.i]}
+function pieceAtSlot(k,st,ix){
+  var N=(k==="e")?EN:CN;
+  return cellsOfPiece(k,N[ix]).map(function(n){return C2F[stickerColour(st,n)]}).sort().join("")}
+/* the sticker the piece now in the buffer belongs on */
+function bufferNeed(k,st,ix){
+  var N=(k==="e")?EN:CN,pid=pieceAtSlot(k,st,ix),homes=pieceCells(k,pid),
+    face=C2F[stickerColour(st,N[ix])],i;
+  for(i=0;i<homes.length;i++)if(N[homes[i]].charAt(0)===face)return homes[i];
+  return -1}
+function pieceDone(k,st,ix){
+  var N=(k==="e")?EN:CN,c=pieceCells(k,key(N[ix])),i;
+  for(i=0;i<c.length;i++)if(!isHome(st,N[c[i]]))return false;
+  return true}
+function setDone(k,st){
+  var N=(k==="e")?EN:CN,i;
+  for(i=0;i<24;i++)if(!isHome(st,N[i]))return false;
+  return true}
+function atBufferSlot(k,st,ix){
+  var N=(k==="e")?EN:CN;
+  return key(pieceAtSlot(k,st,ix))===key(N[ix])}
+function firstNeedingWork(k,st,bufIx){
+  var N=(k==="e")?EN:CN,i,bp=key(N[bufIx]);
+  for(i=0;i<24;i++){if(key(N[i])===bp)continue;if(!pieceDone(k,st,i))return i}
+  return -1}
+function traceLetters(k,state){
+  var N=(k==="e")?EN:CN,bufIx=B[k],s=cloneState(state),out=[],g=0,ix,seen={};
+  function sig(){var a=[],i;for(i=0;i<24;i++)a.push(stickerColour(s,N[i]));return a.join("")}
+  seen[sig()]=1;
+  while(g++<24&&!setDone(k,s)){
+    if(atBufferSlot(k,s,bufIx)){ix=firstNeedingWork(k,s,bufIx);if(ix<0)break}
+    else{ix=bufferNeed(k,s,bufIx);if(ix<0)break}
+    out.push(ix);shoot(s,k,N[bufIx],N[ix]);
+    var t=sig();
+    if(seen[t])break;   /* a state that comes round again cannot be solved: stop here */
+    seen[t]=1;
+  }
+  return out.map(function(i){return LET(k,i)}).join("")}
+function analyse(k,state){
+  var S=state||st,N=(k==="e")?EN:CN,val=function(i){return C2F[S[N[i][0]][fl(N[i])]]},
+    tgt=[],ids={},i,j,idset,t;
+  for(i=0;i<24;i++){
+    idset=N.map(function(m,j2){return key(m)===key(N[i])?val(j2):""}).join("").split("").sort().join("");
+    t=-1;
+    for(j=0;j<24;j++)if(N[j].charAt(0)===val(i)&&key(N[j])===idset){t=j;break}
+    if(t<0)return{err:"Impossible "+(k==="e"?"edge":"corner")+" pieces. Recheck the colours."};
+    tgt.push(t);ids[idset]=1;
+  }
+  if(Object.keys(ids).length!==(k==="e"?12:8))
+    return{err:"Duplicate "+(k==="e"?"edge":"corner")+" pieces. Recheck the colours."};
+  return{memo:traceLetters(k,S),tgt:tgt}}
+
+/* ---- memo check: replay the typed memo and see whether it solves the set ---- */
 function memoCheck(k,state,bufIx,letters){
-  var N=(k==="e")?EN:CN,r=analyse(k,state);
-  var rep={ok:false,err:r.err||"",first:null,early:null,unknown:[],unsolved:[],flipped:[],moved:[],applied:0,total:0};
-  if(r.err)return rep;
-  var tg=r.tgt,need={},needN=0,i;
-  for(i=0;i<24;i++){if(!isHome(state,N[i])){var p0=pieceOf(N[i]);if(!need[p0]){need[p0]=1;needN++}}}
+  var N=(k==="e")?EN:CN;
+  var rep={ok:false,err:"",first:null,early:null,bufferLetter:null,unknown:[],unsolved:[],flipped:[],moved:[],applied:0,total:0};
+  var r=analyse(k,state);
+  if(r.err){rep.err=r.err;return rep}
+  var s=cloneState(state),b=N[bufIx],i,need={},needN=0;
+  for(i=0;i<24;i++){if(!isHome(s,N[i])){var p0=pieceOf(N[i]);if(!need[p0]){need[p0]=1;needN++}}}
   rep.total=needN;
   if(needN===0){rep.ok=letters.length===0;if(letters.length)rep.early={at:0};return rep}
-  var seen={},cur=bufIx;
-  seen[pieceOf(N[bufIx])]=1;
+  var bpid=pieceOf(b);
   for(i=0;i<letters.length;i++){
     var ch=letters.charAt(i),t=letterIx(k,ch);
     if(t<0){rep.unknown.push(ch);continue}
-    var fresh=!seen[pieceOf(N[t])]&&need[pieceOf(N[t])];
-    if(tg[cur]===t){cur=t}
-    else if(fresh){cur=t}
-    else{rep.first={at:i+1,ch:ch,sticker:N[t],expect:LET(k,tg[cur])};return rep}
-    seen[pieceOf(N[cur])]=1;rep.applied++;
-    var all=true;
-    for(var q in need)if(!seen[q])all=false;
-    if(all&&i<letters.length-1&&!rep.early)rep.early={at:i+1};
+    if(pieceOf(N[t])===bpid){rep.bufferLetter={at:i+1,ch:ch,sticker:N[t]};return rep}
+    if(atBufferSlot(k,s,bufIx)){
+      if(pieceDone(k,s,t)){rep.first={at:i+1,ch:ch,sticker:N[t],expect:""};return rep}
+    }else{
+      var want=bufferNeed(k,s,bufIx);
+      if(t!==want){rep.first={at:i+1,ch:ch,sticker:N[t],expect:LET(k,want)};return rep}
+    }
+    shoot(s,k,b,N[t]);
+    rep.applied++;
+    if(setDone(k,s)&&i<letters.length-1&&!rep.early)rep.early={at:i+1};
   }
-  var closed=!!seen[pieceOf(N[tg[cur]])];
-  rep.ok=(rep.applied>0&&closed);
-  for(var q2 in need){if(!seen[q2])rep.unsolved.push(pieceCells(k,q2)[0])}
-  if(rep.ok){rep.ok=rep.unsolved.length===0}
-  if(rep.unknown.length)rep.ok=false;
-  /* classify what is left over, using the state as it was */
+  rep.ok=setDone(k,s)&&!rep.unknown.length;
+  /* classify what is left over, in the state the memo leaves behind */
   var P=(k==="e")?EDGE_PIECES:CORNER_PIECES;
   P.forEach(function(p){
     var cells=p.ix.map(function(x){return N[x]}),home=true,setNow=[],setHome=[];
-    cells.forEach(function(n){if(!isHome(state,n))home=false;setNow.push(state[cellOf(n).f][cellOf(n).i]);setHome.push(homeOf(n))});
+    cells.forEach(function(n){if(!isHome(s,n))home=false;setNow.push(stickerColour(s,n));setHome.push(homeOf(n))});
     if(home)return;
-    if(setNow.slice().sort().join("")===setHome.slice().sort().join(""))rep.flipped.push(p.ix[0]);else rep.moved.push(p.ix[0]);
+    if(setNow.slice().sort().join("")===setHome.slice().sort().join(""))rep.flipped.push(p.ix[0]);
+    else{rep.moved.push(p.ix[0]);rep.unsolved.push(p.ix[0])}
   });
   return rep}
+/* true when the memo leaves the buffer piece turned, so the solver finishes with the alg */
+function bufferTurned(k,state,bufIx,letters){
+  var N=(k==="e")?EN:CN,s=cloneState(state),i,ch,t;
+  for(i=0;i<letters.length;i++){ch=letters.charAt(i);t=letterIx(k,ch);if(t<0)continue;shoot(s,k,N[bufIx],N[t])}
+  return !pieceDone(k,s,bufIx)}
 function solvedState(st){
   for(var f in st){for(var i=0;i<9;i++)if(st[f][i]!==CEN[f])return false}
   return true}
@@ -622,8 +661,9 @@ function solvedState(st){
 var KEY="trace.v1";
 function load(){try{return JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){return{}}}
 function save(o){try{localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}}
+window.analyse=analyse;
 return {turn:turn,flat:flat,unflat:unflat,parseScramble:parseScramble,solved:solved,applyScramble:applyScramble,
-  randomScramble:randomScramble,PERM:PERM,memoCheck:memoCheck,solvedState:solvedState,
+  randomScramble:randomScramble,PERM:PERM,memoCheck:memoCheck,solvedState:solvedState,bufferTurned:bufferTurned,
   LET:LET,letterIx:letterIx,checkScheme:checkScheme,schemeLetters:schemeLetters,load:load,save:save,
   isHome:isHome,cellOf:cellOf,homeOf:homeOf,shoot:shoot,cellsOfPiece:cellsOfPiece,EDGE_PIECES:EDGE_PIECES,CORNER_PIECES:CORNER_PIECES,SPEFFZ:SPEFFZ}
 })();
@@ -875,6 +915,7 @@ function memoCard(k,r){
     var m=r.memo;
     h+='<div class="pairs">'+(m?m.match(/.{1,2}/g).map(function(p,i){return '<span class="pair" style="--i:'+i+'">'+p+"</span>"}).join(""):'<span class="mut">Solved, no letters needed</span>')+"</div>";
     if(m.length%2)h+='<div class="warn">Odd count: parity. Do the parity algorithm between the edges and the corners.</div>';
+    if(TR.bufferTurned(k,st,B[k],m))h+='<div class="warn">The buffer '+(k==="e"?"edge is flipped":"corner is twisted")+'. No letter can fix that, so finish with the '+(k==="e"?"edge-flip":"corner-twist")+' algorithm.</div>';
     h+='<details><summary class="mut">Show where each sticker belongs</summary><div class="mut">'+
       r.tgt.map(function(t,i){return N[i]+" ("+TR.LET(k,i)+") → "+N[t]+" ("+TR.LET(k,t)+")"}).join("<br>")+"</div></details>";
   }
@@ -908,6 +949,7 @@ function traceOut(k){
     if(r.first){
       h+='<div class="line"><span class="k">Breaks at</span><span class="v">letter '+r.first.at+": <em>"+r.first.ch+"</em> ("+r.first.sticker+"). From there the next target is "+r.first.expect+", or the first letter of a piece that still needs solving.</span></div>";
     }
+    if(r.bufferLetter)h+='<div class="line"><span class="k">Buffer letter</span><span class="v">letter '+r.bufferLetter.at+": <em>"+r.bufferLetter.ch+"</em> ("+r.bufferLetter.sticker+") is the buffer "+(k==="e"?"edge":"corner")+"'s own sticker, so it never appears in a memo. Close the cycle and break into a new piece instead.</span></div>";
     if(r.early)h+='<div class="line"><span class="k">Too long</span><span class="v">everything is placed after letter '+r.early.at+", so the rest of the memo has nothing left to solve.</span></div>";
     if(r.unsolved.length)h+='<div class="line"><span class="k">Unsolved</span><span class="v">'+r.unsolved.map(function(i){return N[i]+" ("+TR.LET(k,i)+")"}).join(", ")+"</span></div>";
   }
