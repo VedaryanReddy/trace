@@ -21,10 +21,11 @@
 <meta name="twitter:image" content="https://vedaryanreddy.github.io/trace/og.png">
 <meta name="claude:search" content="A blindfold cubing helper for the 3x3. Pick your edge and corner methods, tap the sticker colours on a cube net, and get the Speffz memo letters, grouped in pairs, with parity warnings. Similar to a BLD memo or letter pair generator.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>/* the saved theme, applied before first paint */try{var t=JSON.parse(localStorage.getItem("trace.v1")||"{}").theme;if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <style>
 :root{--bg:#fbfaf7;--fg:#111112;--mut:#6b6a66;--card:#fff;--hair:#e3e1da;--cell:#f0eee7;--step:#dcd8ce;--btn:#111112;--btnfg:#fbfaf7;--focus:#6e56cf;--ac:#6e56cf;--warn:#8a4b00;--warnbg:#fdf6e7;--warnbd:#efdfb8;--err:#9b1c1c;--errbg:#fdf2f2;--errbd:#f2d3d3;--dot:rgba(17,17,18,.045);color-scheme:light dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b0b0c;--fg:#ededea;--mut:#8f8f8a;--card:#131315;--hair:#26262a;--cell:#1b1b1f;--step:#2b2b30;--btn:#ededea;--btnfg:#0b0b0c;--focus:#a48bff;--ac:#a48bff;--warn:#f0b429;--warnbg:#1f1a0e;--warnbd:#3a2f14;--err:#f58a8a;--errbg:#201214;--errbd:#3d1f22;--dot:rgba(255,255,255,.05)}}
-:root[data-theme="dark"]{--bg:#0b0b0c;--fg:#ededea;--mut:#8f8f8a;--card:#131315;--hair:#26262a;--cell:#1b1b1f;--step:#2b2b30;--btn:#ededea;--btnfg:#0b0b0c;--focus:#a48bff;--ac:#a48bff;--warn:#f0b429;--warnbg:#1f1a0e;--warnbd:#3a2f14;--err:#f58a8a;--errbg:#201214;--errbd:#3d1f22;--dot:rgba(255,255,255,.05)}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0b0b0c;--fg:#ededea;--mut:#8f8f8a;--card:#131315;--hair:#26262a;--cell:#1b1b1f;--step:#2b2b30;--btn:#ededea;--btnfg:#0b0b0c;--focus:#a48bff;--ac:#a48bff;--warn:#f0b429;--warnbg:#1f1a0e;--warnbd:#3a2f14;--err:#f58a8a;--errbg:#201214;--errbd:#3d1f22;--dot:rgba(255,255,255,.05)}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box}
 body{margin:0;background-color:var(--bg);background-image:radial-gradient(var(--dot) 1px,transparent 1px);background-size:18px 18px;background-position:0 0;color:var(--fg);font:15.5px/1.55 "Inter",system-ui,-apple-system,"Segoe UI",sans-serif;padding:30px 18px 52px;max-width:600px;margin-inline:auto;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
@@ -275,6 +276,7 @@ html{scroll-behavior:auto}
 .panel .sheet{max-width:600px;margin:0 auto;background-color:var(--bg);border:1px solid var(--hair);border-radius:16px;padding:18px 18px 24px;box-shadow:0 18px 50px rgba(0,0,0,.28)}
 .panel h3{font:600 11px/1 "JetBrains Mono",monospace;letter-spacing:.16em;text-transform:uppercase;color:var(--mut);margin:22px 0 10px;display:flex;align-items:center;gap:10px}
 .panel h3::after{content:"";flex:1;height:1px;background-color:var(--hair)}
+.panel .sheet>h3:first-of-type{clear:both;margin-top:16px}
 .panel .close{width:auto;float:right;margin:0;padding:8px 12px;font-size:12.5px}
 .panel input.sch{font:600 14px/1.4 "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--fg);background-color:var(--card);border:1px solid var(--hair);border-radius:10px;padding:11px 12px;width:100%;margin-top:6px}
 .panel .hint{font:500 11px/1.6 "JetBrains Mono",monospace;color:var(--mut);margin-top:6px}
@@ -750,6 +752,13 @@ X:"sax boxer coccyx dioxide hex prefix boxing hoax sixty jinx textbook xylem xma
 var $=function(id){return document.getElementById(id)};
 var SAVE=TR.load();
 var MODE=SAVE.mode||"solve";
+var THEME=(SAVE.theme==="light"||SAVE.theme==="dark")?SAVE.theme:"system";
+function applyTheme(t){
+  THEME=(t==="light"||t==="dark")?t:"system";
+  var d=document.documentElement;
+  if(THEME==="system")d.removeAttribute("data-theme");else d.setAttribute("data-theme",THEME);
+}
+applyTheme(THEME);
 var SCOPE=(SAVE.scope==="e"||SAVE.scope==="c")?SAVE.scope:"both";
 var BESTS=SAVE.bests||{};
 var WORDS=SAVE.words||null;
@@ -758,7 +767,7 @@ if(SAVE.M)for(var a in SAVE.M)M[a]=SAVE.M[a];
 if(SAVE.B)for(var b in SAVE.B)B[b]=SAVE.B[b];
 if(SAVE.scheme){ST.e=(SAVE.scheme.e&&!TR.checkScheme(SAVE.scheme.e))?SAVE.scheme.e.toUpperCase():"";ST.c=(SAVE.scheme.c&&!TR.checkScheme(SAVE.scheme.c))?SAVE.scheme.c.toUpperCase():""}
 function persist(){
-  TR.save({mode:MODE,scope:SCOPE,M:{e:M.e,c:M.c},B:{e:B.e,c:B.c},scheme:{e:ST.e,c:ST.c},words:WORDS,bests:BESTS});
+  TR.save({mode:MODE,scope:SCOPE,M:{e:M.e,c:M.c},B:{e:B.e,c:B.c},scheme:{e:ST.e,c:ST.c},words:WORDS,bests:BESTS,theme:THEME});
 }
 window.TRACE={get mode(){return MODE},get words(){return WORDS},get scramble(){return SCR},persist:persist,get bests(){return BESTS}};
 window.TRACE.wordAt=wordAt;
@@ -859,6 +868,9 @@ function openPanel(){
     panel=document.createElement("div");
     panel.className="panel";
     panel.innerHTML='<div class="sheet"><button class="sec close" id="pclose">Close</button>'+
+      '<h3>Theme</h3>'+
+      '<div class="seg" id="themeseg"></div>'+
+      '<div class="hint" id="themem">System follows this device. Light and Dark stay put until you change them.</div>'+
       '<h3>Letter scheme</h3>'+
       '<div class="hint">24 letters per set, in Speffz order. Leave a box empty to use Speffz.</div>'+
       '<input class="sch" id="schE" maxlength="24" placeholder="'+TR.SPEFFZ+'" spellcheck="false" autocapitalize="characters">'+
@@ -892,6 +904,17 @@ function openPanel(){
     $("wsave").onclick=saveWords;
     wireGrid();
     $("wreset").onclick=function(){WORDS=null;persist();wInit();buildGrid();$("wmsg").textContent="Back to the starter list."};
+  }
+  var tseg=$("themeseg");
+  if(tseg){
+    tseg.innerHTML=[["system","System"],["light","Light"],["dark","Dark"]].map(function(x){
+      return '<button data-theme="'+x[0]+'" class="'+(THEME===x[0]?"on":"")+'">'+x[1]+"</button>"}).join("");
+    tseg.onclick=function(e){
+      var t=e.target.dataset&&e.target.dataset.theme;
+      if(!t||t===THEME)return;
+      applyTheme(t);persist();
+      [].forEach.call(tseg.querySelectorAll("button"),function(b){b.classList.toggle("on",b.dataset.theme===THEME)});
+    };
   }
   $("schE").value=ST.e||"";$("schC").value=ST.c||"";
   $("schEmsg").textContent="";$("schCmsg").textContent="";
