@@ -4,6 +4,21 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400..800&family=JetBrains+Mono:wght@400..800&display=swap">
 <title>Trace: a 3BLD memo tool</title>
+<meta name="description" content="A blindfold cubing memo tool for the 3x3. Pick your edge and corner methods, tap the sticker colours on the net, and get the Speffz letters in pairs, the word for each pair, and one parity line for your method.">
+<link rel="canonical" href="https://vedaryanreddy.github.io/trace/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Trace">
+<meta property="og:title" content="Trace: a 3BLD memo tool">
+<meta property="og:description" content="Turn a 3x3 into a blindfold memo: Speffz letters in pairs, the word for each pair, and one parity line for your method.">
+<meta property="og:url" content="https://vedaryanreddy.github.io/trace/">
+<meta property="og:image" content="https://vedaryanreddy.github.io/trace/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Trace, a 3BLD memo tool: a cube net beside its memo letters">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Trace: a 3BLD memo tool">
+<meta name="twitter:description" content="Turn a 3x3 into a blindfold memo: Speffz letters in pairs, the word for each pair, and one parity line for your method.">
+<meta name="twitter:image" content="https://vedaryanreddy.github.io/trace/og.png">
 <meta name="claude:search" content="A blindfold cubing helper for the 3x3. Pick your edge and corner methods, tap the sticker colours on a cube net, and get the Speffz memo letters, grouped in pairs, with parity warnings. Similar to a BLD memo or letter pair generator.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
@@ -716,6 +731,7 @@ X:"xylophone xray xenon xerox xmas xbox xylem xylitol zebra yacht yogurt wagon t
 var $=function(id){return document.getElementById(id)};
 var SAVE=TR.load();
 var MODE=SAVE.mode||"solve";
+var SCOPE=(SAVE.scope==="e"||SAVE.scope==="c")?SAVE.scope:"both";
 var BESTS=SAVE.bests||{};
 var WORDS=SAVE.words||null;
 var SCR="";
@@ -723,11 +739,16 @@ if(SAVE.M)for(var a in SAVE.M)M[a]=SAVE.M[a];
 if(SAVE.B)for(var b in SAVE.B)B[b]=SAVE.B[b];
 if(SAVE.scheme){ST.e=(SAVE.scheme.e&&!TR.checkScheme(SAVE.scheme.e))?SAVE.scheme.e.toUpperCase():"";ST.c=(SAVE.scheme.c&&!TR.checkScheme(SAVE.scheme.c))?SAVE.scheme.c.toUpperCase():""}
 function persist(){
-  TR.save({mode:MODE,M:{e:M.e,c:M.c},B:{e:B.e,c:B.c},scheme:{e:ST.e,c:ST.c},words:WORDS,bests:BESTS});
+  TR.save({mode:MODE,scope:SCOPE,M:{e:M.e,c:M.c},B:{e:B.e,c:B.c},scheme:{e:ST.e,c:ST.c},words:WORDS,bests:BESTS});
 }
 window.TRACE={get mode(){return MODE},get words(){return WORDS},get scramble(){return SCR},persist:persist,get bests(){return BESTS}};
 window.TRACE.wordAt=wordAt;
 window.TRACE.setWord=function(pair,v){WORDS=WORDS||{};WORDS[pair]=v;persist()};
+window.TRACE.scope=SCOPE;
+window.TRACE.setScope=function(sc){
+  SCOPE=(sc==="e"||sc==="c")?sc:"both";
+  window.TRACE.scope=SCOPE;persist();window.s1();
+};
 
 /* ---------- step 1: mode selector + settings link ---------- */
 var s1old=window.s1;
@@ -735,18 +756,25 @@ window.s1=function(){
   s1old();
   var h=document.querySelector("#app>h2");
   if(!h)return;
-  var wrap=document.createElement("div");
-  wrap.className="seg";
-  wrap.innerHTML=[["solve","Solve"],["memo","Memo"],["trace","Trace"]].map(function(m){
+  h.insertAdjacentHTML("afterend",'<div class="wlabel">Mode</div><div class="seg" id="modeseg"></div>'+
+    '<div class="wlabel" style="margin-top:14px">Session</div><div class="seg" id="scopeseg"></div>'+
+    '<div class="mut" id="modenote"></div>');
+  var mseg=$("modeseg"),sseg=$("scopeseg"),note=$("modenote");
+  mseg.innerHTML=[["solve","Solve"],["memo","Memo"],["trace","Trace"]].map(function(m){
     return '<button data-mode="'+m[0]+'" class="'+(MODE===m[0]?"on":"")+'">'+m[1]+"</button>"}).join("");
-  h.insertAdjacentHTML("afterend",'<div class="mut" id="modenote"></div>');
-  h.parentNode.insertBefore(wrap,h.nextSibling);
-  var note=$("modenote");
-  note.textContent={solve:"Timed memo and execution, then mark it solved or DNF.",memo:"Time the memorisation only.",trace:"Type your memo and have it checked against the cube."}[MODE];
-  wrap.onclick=function(e){
+  sseg.innerHTML=[["both","Both"],["e","Edges"],["c","Corners"]].map(function(x){
+    return '<button data-scope="'+x[0]+'" class="'+(SCOPE===x[0]?"on":"")+'">'+x[1]+"</button>"}).join("");
+  note.textContent={solve:"Timed memo and execution, then mark it solved or DNF.",memo:"Time the memorisation only.",trace:"Type your memo and have it checked against the cube."}[MODE]
+    +{both:"",e:" Edges only: corners stay out of the memo, the checker and the timer.",c:" Corners only: edges stay out of the memo, the checker and the timer."}[SCOPE];
+  mseg.onclick=function(e){
     var m=e.target.dataset&&e.target.dataset.mode;
     if(!m||m===MODE)return;
     MODE=m;persist();window.s1();
+  };
+  sseg.onclick=function(e){
+    var sc=e.target.dataset&&e.target.dataset.scope;
+    if(!sc||sc===SCOPE)return;
+    window.TRACE.setScope(sc);
   };
   var btn=document.createElement("button");
   btn.className="sec";btn.textContent="Settings";
@@ -884,25 +912,54 @@ window.s1();
 (function(){
 var $=function(id){return document.getElementById(id)};
 var T=window.TRACE;
-var tmr={phase:0,memo:0,exec:0,t0:0,iv:null};
+var tmr={phase:0,memo:0,exec:0,t0:0,w0:0,iv:null};
 function fmt(ms){
   if(ms==null)return "—";
   var s=ms/1000,m=Math.floor(s/60),r=s-m*60;
   return m+":"+(r<10?"0":"")+r.toFixed(2);
 }
 function clockNow(){return performance.now()}
+/* performance.now() can stop while the page is suspended; the wall clock keeps going,
+   so take whichever has run longer. A solve that spent time in the background still
+   comes back with the time it really took. */
+function since(t0,w0){var a=clockNow()-t0,b=Date.now()-w0;return b>a?b:a}
+
+/* screen wake lock: keep the screen on while a timed attempt runs. Browsers without it,
+   or a refused request, just mean the phone sleeps as before. */
+var wl=null,wlPending=false,wlWanted=false;
+function wakeOn(){
+  wlWanted=true;
+  if(!navigator.wakeLock||!navigator.wakeLock.request)return;
+  if(wl||wlPending||document.visibilityState!=="visible")return;
+  wlPending=true;
+  try{
+    navigator.wakeLock.request("screen").then(function(lk){
+      wlPending=false;wl=lk;
+      lk.addEventListener("release",function(){if(wl===lk)wl=null});
+      if(!wlWanted){wl=null;try{lk.release()}catch(e){}}
+    }).catch(function(){wlPending=false});
+  }catch(e){wlPending=false}
+}
+function wakeOff(){
+  wlWanted=false;
+  var lk=wl;wl=null;
+  if(lk){try{lk.release()}catch(e){}}
+}
+document.addEventListener("visibilitychange",function(){
+  if(document.visibilityState==="visible"){if(wlWanted)wakeOn()}
+});
 function stopTick(){if(tmr.iv){clearInterval(tmr.iv);tmr.iv=null}}
 function tick(){
   var el=tmr.phase===1?$("tm"):tmr.phase===3?$("te"):null;
   if(!el)return;
-  el.textContent=fmt((tmr.phase===1?tmr.memo:tmr.exec)+(clockNow()-tmr.t0));
+  el.textContent=fmt((tmr.phase===1?tmr.memo:tmr.exec)+since(tmr.t0,tmr.w0));
   el.parentNode.classList.add("live");
 }
 function toggle(){
-  if(tmr.phase===0){tmr.phase=1;tmr.memo=0;tmr.t0=clockNow()}
-  else if(tmr.phase===1){tmr.memo+=clockNow()-tmr.t0;tmr.phase=2;stopTick()}
-  else if(tmr.phase===2){tmr.phase=3;tmr.exec=0;tmr.t0=clockNow()}
-  else if(tmr.phase===3){tmr.exec+=clockNow()-tmr.t0;tmr.phase=4;stopTick()}
+  if(tmr.phase===0){tmr.phase=1;tmr.memo=0;tmr.t0=clockNow();tmr.w0=Date.now();wakeOn()}
+  else if(tmr.phase===1){tmr.memo+=since(tmr.t0,tmr.w0);tmr.phase=2;stopTick();if(T.mode==="memo")wakeOff()}
+  else if(tmr.phase===2){tmr.phase=3;tmr.exec=0;tmr.t0=clockNow();tmr.w0=Date.now();wakeOn()}
+  else if(tmr.phase===3){tmr.exec+=since(tmr.t0,tmr.w0);tmr.phase=4;stopTick();wakeOff()}
   else return;
   if(tmr.phase===1||tmr.phase===3)tmr.iv=setInterval(tick,37);
   draw();
@@ -912,22 +969,26 @@ function draw(){
   b.textContent=["Start memo","Stop memo","Start execution","Stop execution","Done"][tmr.phase];
   if(tmr.phase===0)b.textContent="Start memo";
   var m=$("tm"),e=$("te");
-  if(m){m.textContent=fmt(tmr.memo+(tmr.phase===1?clockNow()-tmr.t0:0));m.parentNode.classList.toggle("live",tmr.phase===1)}
-  if(e){e.textContent=fmt(tmr.exec+(tmr.phase===3?clockNow()-tmr.t0:0));e.parentNode.classList.toggle("live",tmr.phase===3)}
+  if(m){m.textContent=fmt(tmr.memo+(tmr.phase===1?since(tmr.t0,tmr.w0):0));m.parentNode.classList.toggle("live",tmr.phase===1)}
+  if(e){e.textContent=fmt(tmr.exec+(tmr.phase===3?since(tmr.t0,tmr.w0):0));e.parentNode.classList.toggle("live",tmr.phase===3)}
   ["solved","dnf"].forEach(function(id){var x=$(id);if(x)x.style.display=tmr.phase>=4?"inline-block":"none"});
   if(b)b.style.display=tmr.phase>=4?"none":"inline-block";
 }
+function bkey(kind){return T.scope==="both"?kind:T.scope+":"+kind}
 function best(kind,ms){
-  var b=T.bests,bm=b[kind]||{};
-  if(bm.value==null||ms<bm.value){b[kind]={value:ms};T.persist();return true}
+  var b=T.bests,k=bkey(kind),bm=b[k]||{};
+  if(bm.value==null||ms<bm.value){b[k]={value:ms};T.persist();return true}
   return false;
 }
+function hasBest(kind){var b=T.bests[bkey(kind)];return !!(b&&b.value!=null)}
 function bestLine(kind,label){
-  var b=T.bests[kind];
+  var b=T.bests[bkey(kind)];
   return b&&b.value!=null?"Best "+label+" "+fmt(b.value):"No best yet for "+label;
 }
 
 /* the letters card, then one parity line, then the memo written out as words */
+function inScope(k){var sc=T.scope;return sc==="both"||sc===k}
+function bothSets(){return T.scope==="both"}
 function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
 function memoCard(k,r){
   var N=k==="e"?EN:CN,label=k==="e"?"Edges":"Corners",h="";
@@ -952,6 +1013,7 @@ function parityAlg(){
   return p?"do the "+p.name+", "+p.alg+", after the edges and before the corners":"do the parity algorithm after the edges and before the corners";
 }
 function parityHTML(r){
+  if(!bothSets())return "";
   if(!r||!r.e||!r.c||r.e.err||r.c.err)return "";
   if(r.e.memo.length%2===0||r.c.memo.length%2===0)return "";
   return '<div class="warn parity"><b>Parity</b>: odd number of edge letters. '+parityAlg().charAt(0).toUpperCase()+parityAlg().slice(1)+".</div>";
@@ -961,6 +1023,7 @@ function parityHTML(r){
 function wordsHTML(r){
   var sets=[{k:"e",label:"Edges"},{k:"c",label:"Corners"}],inner="",any=false;
   sets.forEach(function(s){
+    if(!inScope(s.k))return;
     var x=r&&r[s.k];
     if(!x||x.err||!x.memo)return;
     any=true;
@@ -976,9 +1039,12 @@ function wordsHTML(r){
 
 function memoHTML(){
   var r={e:analyse("e",st),c:analyse("c",st)},h="";
-  h+=memoCard("e",r.e)+memoCard("c",r.c)+parityHTML(r)+wordsHTML(r);
-  var pe=r.e.err?null:permOdd("e",r.e.tgt),pc=r.c.err?null:permOdd("c",r.c.tgt);
-  if(pe!=null&&pc!=null&&pe!==pc)h+='<div class="card err">Edge and corner parity disagree, so some sticker is probably wrong. Recheck the net.</div>';
+  ["e","c"].forEach(function(k){if(inScope(k))h+=memoCard(k,r[k])});
+  h+=parityHTML(r)+wordsHTML(r);
+  if(bothSets()){
+    var pe=r.e.err?null:permOdd("e",r.e.tgt),pc=r.c.err?null:permOdd("c",r.c.tgt);
+    if(pe!=null&&pc!=null&&pe!==pc)h+='<div class="card err">Edge and corner parity disagree, so some sticker is probably wrong. Recheck the net.</div>';
+  }
   return h;
 }
 
@@ -1039,6 +1105,7 @@ function pairs(s){return (s.match(/.{1,2}/g)||[]).join(" ")}
 
 function traceParity(){
   var el=$("tpar");if(!el)return;
+  if(!bothSets()){el.innerHTML="";return}
   var ve=$("tin-e").value.toUpperCase().replace(/[^A-Z]/g,""),vc=$("tin-c").value.toUpperCase().replace(/[^A-Z]/g,"");
   if(!ve||!vc){el.innerHTML="";return}
   var re=TR.memoCheck("e",st,B.e,ve),rc=TR.memoCheck("c",st,B.c,vc);
@@ -1056,14 +1123,16 @@ function traceCard(k){
 }
 
 var s3new=function(){
+  wakeOff();
+  if(tmr.phase>=4){tmr.phase=0;tmr.memo=0;tmr.exec=0}
   var c=counts(),bad=Object.keys(c).filter(function(k){return c[k]!==9}),h='<h2>3. Your letters</h2>';
   if(T.scramble)h+='<div class="sub" style="margin:-4px 0 12px">'+T.scramble+"</div>";
   if(bad.length){
     h+='<div class="card err">Each colour must appear 9 times. Recheck: '+bad.join(", ")+".</div>";
   }else if(T.mode==="trace"){
-    h+=traceCard("e")+traceCard("c");
+    ["e","c"].forEach(function(k){if(inScope(k))h+=traceCard(k)});
     var pe=analyse("e",st),pc=analyse("c",st);
-    if(!pe.err&&!pc.err&&permOdd("e",pe.tgt)!==permOdd("c",pc.tgt))h+='<div class="card err">Edge and corner parity disagree on this cube, so some sticker is probably wrong. Recheck the net.</div>';
+    if(bothSets()&&!pe.err&&!pc.err&&permOdd("e",pe.tgt)!==permOdd("c",pc.tgt))h+='<div class="card err">Edge and corner parity disagree on this cube, so some sticker is probably wrong. Recheck the net.</div>';
     h+='<div id="tpar"></div>';
     h+='<div class="mut" style="margin-top:10px">Letters are checked against the cube you entered, so any cycle break or order works. <a href="#" id="showans">Show a working memo</a></div><div id="ans"></div>';
   }else if(T.mode==="memo"){
@@ -1085,31 +1154,33 @@ var s3new=function(){
     if(T.mode==="trace"){
       ["e","c"].forEach(function(k){
         var inp=$("tin-"+k);
+        if(!inp)return;
         inp.oninput=function(){traceOut(k);traceParity()};
         inp.onblur=function(){var v=inp.value.toUpperCase().replace(/[^A-Z]/g,"");if(v)inp.value=pairs(v);traceOut(k);traceParity()};
         traceOut(k);
       });traceParity();
       $("showans").onclick=function(e){
         e.preventDefault();
-        var r={e:analyse("e",st),c:analyse("c",st)};
-        $("ans").innerHTML=memoCard("e",r.e)+memoCard("c",r.c)+parityHTML(r)+wordsHTML(r);
+        var r={e:analyse("e",st),c:analyse("c",st)},ah="";
+        ["e","c"].forEach(function(k){if(inScope(k))ah+=memoCard(k,r[k])});
+        $("ans").innerHTML=ah+parityHTML(r)+wordsHTML(r);
       };
     }else{
-      var bm=T.bests.memo&&T.bests.memo.value!=null,be=T.bests.exec&&T.bests.exec.value!=null;
+      var bm=hasBest("memo"),be=hasBest("exec");
       $("bestline").textContent=(!bm&&(T.mode!=="solve"||!be))?"No best yet":bestLine("memo","memo")+(T.mode==="solve"?" · "+bestLine("exec","execution"):"");
       $("tbtn").onclick=toggle;
       if($("solved"))$("solved").onclick=function(){
         var pb=best(T.mode==="solve"?"exec":"memo",T.mode==="solve"?tmr.exec:tmr.memo);
         best("memo",tmr.memo);
-        var bm=T.bests.memo&&T.bests.memo.value!=null,be=T.bests.exec&&T.bests.exec.value!=null;
+        var bm=hasBest("memo"),be=hasBest("exec");
       $("bestline").textContent=(!bm&&(T.mode!=="solve"||!be))?"No best yet":bestLine("memo","memo")+(T.mode==="solve"?" · "+bestLine("exec","execution"):"");
         $("reveal").innerHTML=memoHTML();
-        tmr.phase=5;draw();
+        tmr.phase=5;draw();wakeOff();
         if(pb)$("bestline").textContent="New best. "+$("bestline").textContent;
       };
       if($("dnf"))$("dnf").onclick=function(){
         $("reveal").innerHTML=memoHTML()+'<div class="mut">Marked DNF, so no best was saved.</div>';
-        tmr.phase=5;draw();
+        tmr.phase=5;draw();wakeOff();
       };
       draw();
     }

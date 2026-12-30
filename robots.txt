@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://vedaryanreddy.github.io/trace/sitemap.xml
