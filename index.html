@@ -49,6 +49,20 @@ button.sec:hover{color:var(--fg);border-color:var(--mut)}
 .c[data-i="4"]{box-shadow:inset 0 0 0 1.5px rgba(0,0,0,.32);cursor:default;font-size:11px;font-weight:800;color:rgba(17,17,18,.62)}
 .pairs{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
 .pair{font:700 24px/1 "JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.06em;background-color:transparent;border:1px solid var(--hair);border-radius:9px;padding:11px 13px;min-width:62px;text-align:center}
+.words{margin-top:16px;border-top:1px solid var(--hair);padding-top:14px}
+.whead{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:12px}
+.whead b{font:600 15px/1.1 "Inter",system-ui,-apple-system,sans-serif;letter-spacing:-.01em}
+.whead span{font:500 11px/1 "JetBrains Mono",ui-monospace,monospace;color:var(--mut)}
+.wset+.wset{margin-top:14px}
+.wlabel{display:block;font:600 10px/1 "JetBrains Mono",ui-monospace,monospace;letter-spacing:.18em;text-transform:uppercase;color:var(--mut);margin-bottom:8px}
+.wtiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}
+.wtile{border:1px solid var(--hair);border-radius:10px;padding:10px 8px 9px;display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center;background-color:transparent}
+.wtile b{font:700 17px/1 "JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.06em}
+.wtile .ww{font:500 12px/1.2 "Inter",system-ui,-apple-system,sans-serif;color:var(--fg);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:text;border-bottom:1px dotted transparent}
+.wtile .ww:hover{border-bottom-color:var(--hair)}
+.wtile .ww.last{color:var(--mut);cursor:default;border-bottom-color:transparent}
+.wtile .ww input{font:500 12px/1.2 "Inter",system-ui,-apple-system,sans-serif;width:88px;padding:1px 3px;border:1px solid var(--focus);border-radius:4px;background-color:var(--card);color:var(--fg);text-align:center;outline:none}
+@media(max-width:560px){.wtiles{grid-template-columns:repeat(3,1fr);gap:7px}.wtile{padding:9px 6px 8px}.wtile b{font-size:15px}.wtile .ww{font-size:11px}.wtile .ww input{width:74px;font-size:11px}}
 .warn{color:var(--warn);background-color:var(--warnbg);border:1px solid var(--warnbd);border-left:2px solid var(--warn);border-radius:8px;padding:10px 12px;margin-top:12px;font-size:13.5px;line-height:1.5}
 .err{color:var(--err);font-size:13.5px;line-height:1.5;margin-top:8px}
 .card.err{background-color:var(--errbg);border-color:var(--errbd);border-left:2px solid var(--err);border-radius:8px;padding:12px 14px;margin:12px 0}
@@ -431,7 +445,7 @@ function s3(){
       const N=k=='e'?EN:CN;
       h+=`<div class="card"><b>${k=='e'?'Edges':'Corners'}</b> <span class="mut">${M[k]} · buffer ${N[B[k]]}</span>`;
       if(r[k].err)h+=`<div class="err">${r[k].err}</div>`;
-      else{n[k]=r[k].memo.length;const m=r[k].memo;h+=`<div class="pairs">${m?m.match(/.{1,2}/g).map((p,i)=>`<span class="pair" style="--i:${i}">${p}</span>`).join(''):'<span class="mut">Solved, no letters needed</span>'}</div>${n[k]%2?'<div class="warn">Odd count: parity, do your parity algorithm after this.</div>':''}<details><summary class="mut">Show where each sticker belongs</summary><div class="mut">${r[k].tgt.map((t,i)=>N[i]+' ('+L[i]+') → '+N[t]+' ('+L[t]+')').join('<br>')}</div></details>`}
+      else{n[k]=r[k].memo.length;const m=r[k].memo;h+=`<div class="pairs">${m?m.match(/.{1,2}/g).map((p,i)=>`<span class="pair" style="--i:${i}">${p}</span>`).join(''):'<span class="mut">Solved, no letters needed</span>'}</div>${n[k]%2?'<div class="warn">Odd count: this set ends on a single swap.</div>':''}<details><summary class="mut">Show where each sticker belongs</summary><div class="mut">${r[k].tgt.map((t,i)=>N[i]+' ('+L[i]+') → '+N[t]+' ('+L[t]+')').join('<br>')}</div></details>`}
       h+='</div>';
     }
     if(n.e!=null&&n.c!=null&&permOdd('e',r.e.tgt)!=permOdd('c',r.c.tgt))h+='<div class="card err">Edge and corner parity disagree, so some sticker is probably wrong. Recheck the net.</div>';
@@ -712,6 +726,8 @@ function persist(){
   TR.save({mode:MODE,M:{e:M.e,c:M.c},B:{e:B.e,c:B.c},scheme:{e:ST.e,c:ST.c},words:WORDS,bests:BESTS});
 }
 window.TRACE={get mode(){return MODE},get words(){return WORDS},get scramble(){return SCR},persist:persist,get bests(){return BESTS}};
+window.TRACE.wordAt=wordAt;
+window.TRACE.setWord=function(pair,v){WORDS=WORDS||{};WORDS[pair]=v;persist()};
 
 /* ---------- step 1: mode selector + settings link ---------- */
 var s1old=window.s1;
@@ -798,7 +814,12 @@ function openPanel(){
         var k=id==="schE"?"e":"c",v=$(id).value.toUpperCase().replace(/[^A-Z]/g,"");
         if(!v){ST[k]="";$(id+"msg").textContent="";$(id+"msg").className="hint";persist();window.s1();renderLetters();return}
         var err=TR.checkScheme(v);
-        $(id+"msg").textContent=err||"Saved.";$(id+"msg").className="hint"+(err?" bad":"");
+        var lab=k==="e"?"Edge":"Corner",shown="Saved.";
+        if(err){
+          var m=/^Letter (.)/.exec(err);
+          shown=lab+" letters: "+(m?m[1]+" appears twice.":err.charAt(0).toLowerCase()+err.slice(1));
+        }
+        $(id+"msg").textContent=shown;$(id+"msg").className="hint"+(err?" bad":"");
         if(err)return;
         ST[k]=v;persist();window.s1();renderLetters();
       };
@@ -906,7 +927,8 @@ function bestLine(kind,label){
   return b&&b.value!=null?"Best "+label+" "+fmt(b.value):"No best yet for "+label;
 }
 
-/* the letters card, same shape as before, scheme-aware */
+/* the letters card, then one parity line, then the memo written out as words */
+function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
 function memoCard(k,r){
   var N=k==="e"?EN:CN,label=k==="e"?"Edges":"Corners",h="";
   h+='<div class="card"><b>'+label+'</b> <span class="mut">'+M[k]+" · buffer "+N[B[k]]+"</span>";
@@ -914,7 +936,6 @@ function memoCard(k,r){
   else{
     var m=r.memo;
     h+='<div class="pairs">'+(m?m.match(/.{1,2}/g).map(function(p,i){return '<span class="pair" style="--i:'+i+'">'+p+"</span>"}).join(""):'<span class="mut">Solved, no letters needed</span>')+"</div>";
-    if(m.length%2)h+='<div class="warn">Odd count: parity. Do the parity algorithm between the edges and the corners.</div>';
     if(TR.bufferTurned(k,st,B[k],m))h+='<div class="warn">The buffer '+(k==="e"?"edge is flipped":"corner is twisted")+'. No letter can fix that, so finish with the '+(k==="e"?"edge-flip":"corner-twist")+' algorithm.</div>';
     h+='<details><summary class="mut">Show where each sticker belongs</summary><div class="mut">'+
       r.tgt.map(function(t,i){return N[i]+" ("+TR.LET(k,i)+") → "+N[t]+" ("+TR.LET(k,t)+")"}).join("<br>")+"</div></details>";
@@ -922,13 +943,68 @@ function memoCard(k,r){
   return h+"</div>";
 }
 
+/* parity: one line, once, naming the algorithm for the pair in use. Only pairs whose alg is
+   checked against the cube engine get a name; anything else keeps the generic wording. */
+var TP="R U R' U' R' F R2 U' R' U' R U R' F'";
+var PARITY={"M2|Orozco":{name:"T perm",alg:TP},"Old Pochmann|Old Pochmann":{name:"T perm",alg:TP}};
+function parityAlg(){
+  var p=PARITY[M.e+"|"+M.c];
+  return p?"do the "+p.name+", "+p.alg+", after the edges and before the corners":"do the parity algorithm after the edges and before the corners";
+}
+function parityHTML(r){
+  if(!r||!r.e||!r.c||r.e.err||r.c.err)return "";
+  if(r.e.memo.length%2===0||r.c.memo.length%2===0)return "";
+  return '<div class="warn parity"><b>Parity</b>: odd number of edge letters. '+parityAlg().charAt(0).toUpperCase()+parityAlg().slice(1)+".</div>";
+}
+
+/* the memo written out as words, one tile per pair, the leftover letter marked */
+function wordsHTML(r){
+  var sets=[{k:"e",label:"Edges"},{k:"c",label:"Corners"}],inner="",any=false;
+  sets.forEach(function(s){
+    var x=r&&r[s.k];
+    if(!x||x.err||!x.memo)return;
+    any=true;
+    inner+='<div class="wset"><span class="wlabel">'+s.label+" · "+M[s.k]+'</span><div class="wtiles">'+
+      x.memo.match(/.{1,2}/g).map(function(p){
+        var w=p.length<2?'<span class="ww last">last letter</span>':'<span class="ww" data-pair="'+p+'" title="Tap to change the word">'+esc(T.wordAt(p))+"</span>";
+        return '<div class="wtile"><b>'+p+"</b>"+w+"</div>";
+      }).join("")+"</div></div>";
+  });
+  if(!any)return "";
+  return '<div class="words"><div class="whead"><b>Memo as words</b><span>tap a word to change it</span></div>'+inner+"</div>";
+}
+
 function memoHTML(){
   var r={e:analyse("e",st),c:analyse("c",st)},h="";
-  for(var i=0;i<2;i++){var k=i?"c":"e";h+=memoCard(k,r[k])}
+  h+=memoCard("e",r.e)+memoCard("c",r.c)+parityHTML(r)+wordsHTML(r);
   var pe=r.e.err?null:permOdd("e",r.e.tgt),pc=r.c.err?null:permOdd("c",r.c.tgt);
   if(pe!=null&&pc!=null&&pe!==pc)h+='<div class="card err">Edge and corner parity disagree, so some sticker is probably wrong. Recheck the net.</div>';
   return h;
 }
+
+/* tap a word to change it; saved in this browser, same store as the settings grid */
+function editWord(el){
+  if(!el.getAttribute("data-pair")||el.querySelector("input"))return;
+  var pair=el.getAttribute("data-pair"),before=el.textContent;
+  el.innerHTML='<input type="text" maxlength="24" spellcheck="false" value="'+esc(before)+'">';
+  var inp=el.querySelector("input");
+  inp.focus();inp.select();
+  var finish=function(save){
+    var v=inp.value.trim();
+    if(save)T.setWord(pair,v)
+    el.textContent=save?v:before;
+  };
+  inp.onclick=function(e){e.stopPropagation()};
+  inp.onkeydown=function(e){
+    if(e.key==="Enter"){e.preventDefault();inp.blur()}
+    else if(e.key==="Escape"){e.preventDefault();inp.onblur=null;finish(false)}
+  };
+  inp.onblur=function(){finish(true)};
+}
+document.addEventListener("click",function(e){
+  var t=e.target,el=t&&t.closest?t.closest(".ww"):null;
+  if(el)editWord(el);
+});
 
 function traceOut(k){
   var el=$("out-"+k),inp=$("tin-"+k);
@@ -943,11 +1019,12 @@ function traceOut(k){
   if(r.ok){
     inp.classList.add("good");
     h+='<div class="ok">Checks out. '+r.applied+" letters"+(r.flipped.length?", and the pieces below are placed but turned.":", every piece lands solved.")+"</div>";
-    if(r.applied%2)h+='<div class="warn">Odd count: parity. Do the parity algorithm between the edges and the corners.</div>';
+    if(r.applied%2)h+='<div class="warn">Odd count: this set ends on a single swap.</div>';
   }else{
     inp.classList.add("bad");
     if(r.first){
-      h+='<div class="line"><span class="k">Breaks at</span><span class="v">letter '+r.first.at+": <em>"+r.first.ch+"</em> ("+r.first.sticker+"). From there the next target is "+r.first.expect+", or the first letter of a piece that still needs solving.</span></div>";
+      var tail=r.first.expect?"From there the next target is "+r.first.expect+", or the first letter of a piece that still needs solving.":"From there the next letter has to start a piece that still needs solving.";
+      h+='<div class="line"><span class="k">Breaks at</span><span class="v">letter '+r.first.at+": <em>"+r.first.ch+"</em> ("+r.first.sticker+"). "+tail+"</span></div>";
     }
     if(r.bufferLetter)h+='<div class="line"><span class="k">Buffer letter</span><span class="v">letter '+r.bufferLetter.at+": <em>"+r.bufferLetter.ch+"</em> ("+r.bufferLetter.sticker+") is the buffer "+(k==="e"?"edge":"corner")+"'s own sticker, so it never appears in a memo. Close the cycle and break into a new piece instead.</span></div>";
     if(r.early)h+='<div class="line"><span class="k">Too long</span><span class="v">everything is placed after letter '+r.early.at+", so the rest of the memo has nothing left to solve.</span></div>";
@@ -968,7 +1045,7 @@ function traceParity(){
   if(!re.ok||!rc.ok){el.innerHTML='<div class="mut" style="margin-top:8px">Parity is compared once both memos check out.</div>';return}
   var oe=re.applied%2,oc=rc.applied%2;
   if(oe!==oc)el.innerHTML='<div class="card err">These two memos disagree on parity: '+re.applied+" edge letters is "+(oe?"odd":"even")+" and "+rc.applied+" corner letters is "+(oc?"odd":"even")+". On a legal cube both sets are always odd or both even.</div>";
-  else el.innerHTML='<div class="mut" style="margin-top:8px">Parity agrees: both sets are '+(oe?"odd":"even")+".</div>";
+  else el.innerHTML='<div class="warn parity" style="margin-top:10px">'+(oe?"Parity: "+parityAlg()+".":"No parity: both sets are even.")+"</div>";
 }
 
 function traceCard(k){
@@ -1015,7 +1092,7 @@ var s3new=function(){
       $("showans").onclick=function(e){
         e.preventDefault();
         var r={e:analyse("e",st),c:analyse("c",st)};
-        $("ans").innerHTML=memoCard("e",r.e)+memoCard("c",r.c);
+        $("ans").innerHTML=memoCard("e",r.e)+memoCard("c",r.c)+parityHTML(r)+wordsHTML(r);
       };
     }else{
       var bm=T.bests.memo&&T.bests.memo.value!=null,be=T.bests.exec&&T.bests.exec.value!=null;
