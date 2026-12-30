@@ -281,6 +281,11 @@ html{scroll-behavior:auto}
 .mut a:hover{border-color:var(--mut)}
 
 .chk .v.mono{font-family:"JetBrains Mono",ui-monospace,Menlo,monospace;font-size:12.5px;letter-spacing:.08em}
+/* the action row under the memo inputs: Show a working memo, then Clear */
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.acts button{width:auto;margin:0;padding:11px 16px;font-size:13.5px;font-weight:500;background-color:transparent;border:1px solid var(--hair);border-radius:10px;opacity:1}
+.acts button:hover{border-color:var(--fg)}
+.actnote{font-size:13px;line-height:1.5;color:var(--mut);margin-top:10px}
 
 </style></head><body>
 
@@ -776,11 +781,21 @@ window.s1=function(){
     if(!sc||sc===SCOPE)return;
     window.TRACE.setScope(sc);
   };
+  /* the method cards follow the session: only the sets in play keep a card */
+  var inPlay=function(k){return SCOPE==="both"||SCOPE===k};
+  ["e","c"].forEach(function(k){
+    if(inPlay(k))return;
+    var sel2=$(k==="e"?"me":"mc"),card=sel2&&sel2.closest?sel2.closest(".card"):null;
+    if(card&&card.parentNode)card.parentNode.removeChild(card);
+  });
   var btn=document.createElement("button");
   btn.className="sec";btn.textContent="Settings";
   btn.onclick=openPanel;
   var next=$("next");
-  if(next)next.parentNode.insertBefore(btn,next.nextSibling);
+  if(next){
+    next.disabled=["e","c"].some(function(k){return inPlay(k)&&!M[k]});
+    next.parentNode.insertBefore(btn,next.nextSibling);
+  }
 };
 
 /* ---------- step 2: scramble strip ---------- */
@@ -1134,7 +1149,9 @@ var s3new=function(){
     var pe=analyse("e",st),pc=analyse("c",st);
     if(bothSets()&&!pe.err&&!pc.err&&permOdd("e",pe.tgt)!==permOdd("c",pc.tgt))h+='<div class="card err">Edge and corner parity disagree on this cube, so some sticker is probably wrong. Recheck the net.</div>';
     h+='<div id="tpar"></div>';
-    h+='<div class="mut" style="margin-top:10px">Letters are checked against the cube you entered, so any cycle break or order works. <a href="#" id="showans">Show a working memo</a></div><div id="ans"></div>';
+    h+='<div class="acts"><button id="showans">Show a working memo</button><button id="clear">Clear</button></div>'+
+      '<div class="actnote">Letters are checked against the cube you entered, so any cycle break or order works.</div>'+
+      '<div id="ans"></div>';
   }else if(T.mode==="memo"){
     h+='<div class="card"><b>Memo</b> <span class="mut">time the memorisation only</span>'+
       '<div class="clock"><div><b id="tm">0:00.00</b><span>Memo</span></div></div>'+
@@ -1164,6 +1181,14 @@ var s3new=function(){
         var r={e:analyse("e",st),c:analyse("c",st)},ah="";
         ["e","c"].forEach(function(k){if(inScope(k))ah+=memoCard(k,r[k])});
         $("ans").innerHTML=ah+parityHTML(r)+wordsHTML(r);
+      };
+      $("clear").onclick=function(){
+        [].forEach.call(app.querySelectorAll("input.memo-in"),function(inp){
+          inp.value="";inp.classList.remove("bad","good");
+        });
+        ["e","c"].forEach(function(k){if($("out-"+k))traceOut(k)});
+        if($("ans"))$("ans").innerHTML="";
+        traceParity();
       };
     }else{
       var bm=hasBest("memo"),be=hasBest("exec");
