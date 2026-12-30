@@ -82,7 +82,7 @@ button.sec:hover{color:var(--fg);border-color:var(--mut)}
 .wdim{position:fixed;inset:0;z-index:74;background-color:rgba(0,0,0,.38)}
 :root[data-theme="dark"] .wdim{background-color:rgba(0,0,0,.6)}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .wdim{background-color:rgba(0,0,0,.6)}}
-.wsheet{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:600px;z-index:75;background-color:var(--bg);border:1px solid var(--hair);border-bottom:0;border-radius:16px 16px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));box-shadow:0 -12px 34px rgba(0,0,0,.28)}
+.wsheet{position:fixed;left:16px;right:16px;margin:0 auto;top:50%;max-width:420px;z-index:75;background-color:var(--bg);border:1px solid var(--hair);border-radius:14px;padding:16px;box-shadow:0 18px 50px rgba(0,0,0,.32)}
 .wsheet .wphead{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
 .wsheet .wphead b{font:700 15px/1 "JetBrains Mono",ui-monospace,monospace;letter-spacing:.08em}
 .wsheet .wphead span{font:500 10.5px/1 "JetBrains Mono",monospace;color:var(--mut);letter-spacing:.04em}
@@ -1177,15 +1177,18 @@ function editWord(el){
   var pop=document.createElement("div");
   pop.className="wsheet";
   pop.innerHTML='<div class="wphead"><b>'+pair+'</b><span>'+(had?"your word":"starter word")+'</span></div>'+
-    '<input type="text" maxlength="24" spellcheck="false" autocapitalize="none" placeholder="a word for '+pair+'">'+
+    '<input type="text" maxlength="24" spellcheck="false" autocapitalize="none" autocomplete="off" autocorrect="off" enterkeyhint="done" inputmode="text" placeholder="a word for '+pair+'">'+
     '<div class="wbtns"><button class="wok" type="button">Save word</button><button class="wcancel" type="button">Cancel</button></div>';
   dim.appendChild(pop);
   document.body.appendChild(dim);
   WPOP=dim;
+  placeSheet();
   var inp=pop.querySelector("input"),done=false;
   inp.value=before;
-  inp.focus();
-  try{inp.setSelectionRange(0,before.length)}catch(e){}
+  /* no programmatic focus: on Android a field that was focused for you can swallow the
+     tap that should open the keyboard. The tap on the field is the gesture that opens it. */
+  inp.addEventListener("focus",function(){try{inp.setSelectionRange(0,inp.value.length)}catch(e){}});
+  setTimeout(placeSheet,60);setTimeout(placeSheet,260);
   var commit=function(){
     if(done)return;done=true;
     T.setWord(pair,inp.value.trim());
@@ -1201,7 +1204,7 @@ function editWord(el){
     if(e.key==="Enter"){e.preventDefault();commit()}
     else if(e.key==="Escape"){e.preventDefault();cancel()}
   };
-  inp.onblur=function(){setTimeout(function(){if(WPOP===pop&&!pop.contains(document.activeElement))commit()},120)};
+  /* leaving the field (or the keyboard closing) must never close the editor */
   pop.querySelector(".wok").onclick=function(e){e.preventDefault();commit()};
   pop.querySelector(".wcancel").onclick=function(e){e.preventDefault();cancel()};
   /* tapping the dimmed page behind the sheet keeps the word and closes */
@@ -1211,8 +1214,23 @@ document.addEventListener("click",function(e){
   var t=e.target,el=t&&t.closest?t.closest(".ww"):null;
   if(el&&!(WPOP&&WPOP.contains(t)))editWord(el);
 });
-window.addEventListener("scroll",closePop,{passive:true});
-window.addEventListener("resize",closePop);
+/* the sheet follows the visible area: an on-screen keyboard shrinks the visual
+   viewport and scrolls the page, and neither may close the editor */
+function placeSheet(){
+  var pop=WPOP&&WPOP.querySelector(".wsheet");
+  if(!pop)return;
+  var vv=window.visualViewport;
+  var vh=vv?vv.height:window.innerHeight, off=vv?vv.offsetTop:0;
+  var h=pop.offsetHeight||150;
+  var top=off+(vh-h)/2;
+  top=Math.max(off+8,Math.min(top,off+vh-h-8));
+  pop.style.top=Math.round(top)+"px";
+}
+if(window.visualViewport){
+  window.visualViewport.addEventListener("resize",placeSheet);
+  window.visualViewport.addEventListener("scroll",placeSheet);
+}
+window.addEventListener("resize",placeSheet);
 
 function traceOut(k){
   var el=$("out-"+k),inp=$("tin-"+k);
